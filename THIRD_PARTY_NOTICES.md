@@ -18,11 +18,11 @@ pnpm --dir apps/desktop run generate:notices
 
 Generated: 2026-12-02
 
-## Desktop frontend (86 npm packages)
+## Desktop frontend (87 npm packages)
 
 Packages whose code is compiled into the application's JavaScript bundle.
 
-### MIT (82)
+### MIT (83)
 
 - **@codemirror/autocomplete** 6.20.3  
   Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
@@ -145,6 +145,8 @@ Packages whose code is compiled into the application's JavaScript bundle.
 - **@tanstack/virtual-core** 3.17.7  
   Copyright (c) 2021-present Tanner Linsley
 - **@tauri-apps/api** 2.12.5  
+  Copyright (c) 2017 - Present Tauri Apps Contributors
+- **@tauri-apps/api** 2.13.0  
   Copyright (c) 2017 - Present Tauri Apps Contributors
 - **@tauri-apps/plugin-dialog** 2.9.0
 - **@tauri-apps/plugin-opener** 2.7.3

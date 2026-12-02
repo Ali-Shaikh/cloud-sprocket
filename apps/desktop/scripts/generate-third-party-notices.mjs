@@ -15,6 +15,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { expandNpmNoticeEntry } from "./npm-notices.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(scriptDir, "..");
@@ -167,16 +168,19 @@ function collectNpm() {
   for (const entries of Object.values(json)) {
     for (const entry of entries) {
       if (entry.name === "@cloudsprocket/desktop" || TYPE_ONLY(entry.name)) continue;
-      const version = entry.versions?.[0] ?? "unknown";
-      const key = `${entry.name}@${version}`;
-      if (packages.has(key)) continue;
-      const licenses = electLicense(entry.license ?? "UNKNOWN");
-      const dir = entry.paths?.[0];
-      const info = dir ? readPackageDir(dir, licenses) : { texts: [], copyright: [], notices: [] };
-      if (info.copyright.length === 0 && entry.author) {
-        info.copyright.push(`Copyright (c) ${entry.author}`);
+      const installed = expandNpmNoticeEntry(entry, (dir) =>
+        JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).version,
+      );
+      for (const { version, dir } of installed) {
+        const key = `${entry.name}@${version}`;
+        if (packages.has(key)) continue;
+        const licenses = electLicense(entry.license ?? "UNKNOWN");
+        const info = dir ? readPackageDir(dir, licenses) : { texts: [], copyright: [], notices: [] };
+        if (info.copyright.length === 0 && entry.author) {
+          info.copyright.push(`Copyright (c) ${entry.author}`);
+        }
+        packages.set(key, { name: entry.name, version, licenses, ...info });
       }
-      packages.set(key, { name: entry.name, version, licenses, ...info });
     }
   }
   return [...packages.values()];
