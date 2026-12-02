@@ -17,6 +17,7 @@ Installers for every release are published on the
 
 ### Security
 
+- Updated development tooling's `cross-spawn` to 7.1.2 for GHSA-ghv9-86vm-4v8m.
 - Updated Rust `cookie` to 0.18.3 for RUSTSEC-2026-0594.
 - Updated OpenTelemetry to 1.47.0 for GO-2026-6974.
 
