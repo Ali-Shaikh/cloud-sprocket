@@ -9,6 +9,10 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+### Security
+
+- Updated Tauri to 2.13.0 and its compatible plugins. The maintained GTK/WebKit bindings and HTML tooling remove the glib and rand soundness warnings and the proc-macro-error and fxhash maintenance warnings.
+
 ## [0.9.24] - 2026-12-02
 
 ### Added

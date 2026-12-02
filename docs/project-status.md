@@ -5,7 +5,7 @@
 **Latest release:** [v0.9.24](https://github.com/Ali-Shaikh/cloud-sprocket/releases/tag/v0.9.24)
 **Recent releases:** v0.9.24 (Google Cloud operator actions and dependency security updates), v0.9.23 (Go and desktop security updates), v0.9.22 (S3 list errors and unloaded Azure cards), v0.9.21 (Google Cloud overview and failed lists)
 
-**Post-v0.9.24 on `dev` (not yet released):** None.
+**Post-v0.9.24 on `dev` (not yet released):** Tauri 2.13 and compatible plugins remove the glib and rand soundness warnings and the proc-macro-error and fxhash maintenance warnings.
 
 CloudSprocket is a local-first desktop cloud workbench: React + TypeScript + Tauri v2 + Go sidecar. The PySide6 legacy app was removed in PR #67. The Tauri rewrite is the active product. The app is labelled **Developer Preview** (not production-ready).
 
@@ -110,7 +110,7 @@ F-028 desktop providers and F-029 daemon domain extraction for the planned phase
 | Deeper GCP workspace (Pub/Sub, Secret Manager, Cloud Logging, Cloud SQL, IAM; SDK path undecided) | Next service slices; v0.10 scope decision |
 | Legacy AWS: Who Am I, SSO login/logout UI, open-config folder | Breadth vs polish |
 | Performance Phase 4 (partial snapshots, push events) | v0.10 stabilisation |
-| Upstream Rust advisory warnings | Eight open trackers: #219, #228, #234, #235, #435, #436, #437, #444; require upstream fixes or dependency migrations |
+| Upstream Rust advisory warnings | Four maintenance trackers: #435, #436, #437, #444; require upstream fixes or dependency migrations |
 | Release signing + auto-update | v1.0 |
 | Hosted recipe registry | v2.0 |
 | floci-az official Postgres image | External; local build works |

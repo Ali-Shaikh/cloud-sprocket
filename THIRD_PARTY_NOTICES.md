@@ -146,8 +146,8 @@ Packages whose code is compiled into the application's JavaScript bundle.
   Copyright (c) 2021-present Tanner Linsley
 - **@tauri-apps/api** 2.12.5  
   Copyright (c) 2017 - Present Tauri Apps Contributors
-- **@tauri-apps/plugin-dialog** 2.7.2
-- **@tauri-apps/plugin-opener** 2.5.4
+- **@tauri-apps/plugin-dialog** 2.9.0
+- **@tauri-apps/plugin-opener** 2.7.3
 - **aria-hidden** 1.2.6  
   Copyright (c) 2017 Anton Korzunov
 - **clsx** 2.1.1  
@@ -804,11 +804,11 @@ https://commons.wikimedia.org/wiki/File:Memory_infra_logo.png
   Copyright (c) 2009 The Go Authors. All rights reserved.  
   Copyright © 2005-2020 Rich Felker, et al.
 
-## Desktop shell (379 Rust crates)
+## Desktop shell (322 Rust crates)
 
 Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-msvc, x86_64-unknown-linux-gnu, x86_64-apple-darwin, aarch64-apple-darwin.
 
-### MIT (344)
+### MIT (290)
 
 - **adler2** 2.0.1
 - **aho-corasick** 1.1.4  
@@ -825,20 +825,18 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
 - **async-signal** 0.2.14
 - **async-task** 4.7.1
 - **async-trait** 0.1.89
-- **atk** 0.18.2
-- **atk-sys** 0.18.2
+- **atk** 0.19.0
+- **atk-sys** 0.19.0
 - **atomic-waker** 1.1.2
 - **base64** 0.22.1  
   Copyright (c) 2015 Alice Maz
 - **base64** 0.23.1  
   Copyright (c) 2025 Alice Maz, Marshall Pierce
-- **bit-set** 0.8.0  
+- **bit-set** 0.11.1  
   Copyright (c) 2023 The Rust Project Developers
-- **bit-vec** 0.8.0  
+- **bit-vec** 0.10.2  
   Copyright (c) 2023 The Rust Project Developers
 - **bitflags** 2.11.1  
-  Copyright (c) 2014 The Rust Project Developers
-- **bitflags** 1.3.2  
   Copyright (c) 2014 The Rust Project Developers
 - **block-buffer** 0.12.1  
   Copyright (c) 2018-2025 The RustCrypto Project Developers
@@ -850,11 +848,11 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright (c) 2015 Andrew Gallant
 - **bytes** 1.11.1  
   Copyright (c) 2018 Carl Lerche
-- **cairo-rs** 0.18.5
-- **cairo-sys-rs** 0.18.2
+- **cairo-rs** 0.22.11
+- **cairo-sys-rs** 0.22.9
 - **camino** 1.2.2
-- **cargo_metadata** 0.19.2
-- **cargo-platform** 0.1.9
+- **cargo_metadata** 0.23.1
+- **cargo-platform** 0.3.3
 - **cfb** 0.14.0  
   Copyright (c) 2017 Matthew D. Steele
 - **cfg-if** 1.0.4  
@@ -862,7 +860,6 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
 - **concurrent-queue** 2.5.0
 - **const-oid** 0.10.3  
   Copyright (c) 2020-2026 The RustCrypto Project Developers
-- **convert_case** 0.4.0
 - **cookie** 0.18.3  
   Copyright (c) 2017 Sergio Benitez  
   Copyright (c) 2014 Alex Crichton
@@ -897,8 +894,6 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright (c) 2024 Jacob Pratt et al.
 - **derive_more** 2.1.1  
   Copyright (c) 2016 Jelte Fennema
-- **derive_more** 0.99.20  
-  Copyright (c) 2016 Jelte Fennema
 - **derive_more-impl** 2.1.1  
   Copyright (c) 2016 Jelte Fennema
 - **digest** 0.11.3  
@@ -912,7 +907,7 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
 - **displaydoc** 0.2.5
 - **dlopen2** 0.8.2
 - **dlopen2_derive** 0.4.3
-- **dom_query** 0.28.0  
+- **dom_query** 0.30.0  
   Copyright (c) 2023 Mykola Humanov
 - **dtoa** 1.0.11
 - **dyn-clone** 1.0.20
@@ -946,8 +941,6 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright (c) 2017 The foreign-types Developers
 - **form_urlencoded** 1.2.3  
   Copyright (c) 2013-2016 The rust-url developers
-- **futf** 0.1.5  
-  Copyright (c) 2015 Keegan McAllister
 - **futures-channel** 0.3.32  
   Copyright (c) 2016 Alex Crichton  
   Copyright (c) 2017 The Tokio Authors
@@ -970,48 +963,40 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
 - **futures-util** 0.3.32  
   Copyright (c) 2016 Alex Crichton  
   Copyright (c) 2017 The Tokio Authors
-- **fxhash** 0.2.1
-- **gdk** 0.18.2
-- **gdk-pixbuf** 0.18.5
-- **gdk-pixbuf-sys** 0.18.0
-- **gdk-sys** 0.18.2
-- **gdkwayland-sys** 0.18.2
-- **gdkx11** 0.18.2
-- **gdkx11-sys** 0.18.2
+- **gdk** 0.19.0
+- **gdk-pixbuf** 0.22.11
+- **gdk-pixbuf-sys** 0.22.9
+- **gdk-sys** 0.19.0
+- **gdkwayland-sys** 0.19.0
+- **gdkx11** 0.19.0
+- **gdkx11-sys** 0.19.0
 - **getrandom** 0.3.4  
   Copyright (c) 2018-2025 The rust-random Project Developers  
   Copyright (c) 2014 The Rust Project Developers
 - **getrandom** 0.4.2  
   Copyright (c) 2018-2026 The rust-random Project Developers  
   Copyright (c) 2014 The Rust Project Developers
-- **getrandom** 0.2.17  
-  Copyright (c) 2018-2024 The rust-random Project Developers  
-  Copyright (c) 2014 The Rust Project Developers
-- **gio** 0.18.4
-- **gio-sys** 0.18.1
-- **glib** 0.18.5
-- **glib-macros** 0.18.5
-- **glib-sys** 0.18.1
+- **gio** 0.22.11
+- **gio-sys** 0.22.11
+- **glib** 0.22.11
+- **glib-macros** 0.22.11
+- **glib-sys** 0.22.11
 - **glob** 0.3.3  
   Copyright (c) 2014 The Rust Project Developers
-- **gobject-sys** 0.18.0
-- **gtk** 0.18.2
-- **gtk-sys** 0.18.2
-- **gtk3-macros** 0.18.2
+- **gobject-sys** 0.22.9
+- **gtk** 0.19.0
+- **gtk-sys** 0.19.0
+- **gtk3-macros** 0.19.0
 - **hashbrown** 0.17.0  
   Copyright (c) 2016 Amanieu d'Antras
 - **hashbrown** 0.12.3  
   Copyright (c) 2016 Amanieu d'Antras
 - **heck** 0.5.0  
   Copyright (c) 2015 The Rust Project Developers
-- **heck** 0.4.1  
-  Copyright (c) 2015 The Rust Project Developers
 - **hex** 0.4.3  
   Copyright (c) 2013-2014 The Rust Project Developers.  
   Copyright (c) 2015-2020 The rust-hex Developers
-- **html5ever** 0.39.0  
-  Copyright (c) 2014 The html5ever Project Developers
-- **html5ever** 0.29.1  
+- **html5ever** 0.40.1  
   Copyright (c) 2014 The html5ever Project Developers
 - **http** 1.4.0  
   Copyright (c) 2017 http-rs authors
@@ -1035,18 +1020,17 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
 - **is-wsl** 0.4.0  
   Copyright (c) 2023 Sean Larkin
 - **itoa** 1.0.18
-- **javascriptcore-rs** 1.1.2  
+- **javascriptcore-rs** 2.1.0  
   Copyright (c) 2013-2021, The Gtk-rs Project Developers.  
   Copyright (c) 2021, Tauri Programme within The Commons Conservancy.
-- **javascriptcore-rs-sys** 1.1.1  
+- **javascriptcore-rs-sys** 2.1.0  
   Copyright (c) 2013-2017, The Gtk-rs Project Developers.
-- **json-patch** 4.2.0  
+- **json-patch** 5.0.0  
   Copyright (c) 2017 Ivan Dubrov
-- **jsonptr** 0.7.1  
+- **jsonptr** 0.8.2  
   Copyright (c) 2022 Chance Dinkins
 - **keyboard-types** 0.8.3  
   Copyright (c) 2017 Pyfisch
-- **kuchikiki** 0.8.8-speedreader
 - **libc** 0.2.185  
   Copyright (c) The Rust Project Developers
 - **libdbus-sys** 0.2.7  
@@ -1056,14 +1040,8 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright (c) 2016 The Rust Project Developers
 - **log** 0.4.29  
   Copyright (c) 2014 The Rust Project Developers
-- **mac** 0.1.1
-- **markup5ever** 0.39.0  
+- **markup5ever** 0.40.0  
   Copyright (c) 2014 The html5ever Project Developers
-- **markup5ever** 0.14.1  
-  Copyright (c) 2014 The html5ever Project Developers
-- **match_token** 0.1.0
-- **matches** 0.1.10  
-  Copyright (c) 2014-2016 Simon Sapin
 - **memchr** 2.8.0  
   Copyright (c) 2015 Andrew Gallant
 - **memoffset** 0.9.1  
@@ -1074,12 +1052,10 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright 2013-2014 RAD Game Tools and Valve Software  
   Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC  
   Copyright (c) 2017 Frommi
-- **muda** 0.20.0  
+- **muda** 0.22.0  
   Copyright (c) 2022-2022 Tauri Programme within The Commons Conservancy
 - **new_debug_unreachable** 1.0.6  
   Copyright (c) 2015 Jonathan Reem
-- **nodrop** 0.1.14  
-  Copyright (c) Ulrik Sverdrup "bluss" 2015-2017
 - **num-conv** 0.2.2  
   Copyright (c) Jacob Pratt
 - **objc2** 0.6.4
@@ -1089,14 +1065,15 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
 - **objc2-exception-helper** 0.1.1
 - **objc2-foundation** 0.3.2
 - **objc2-quartz-core** 0.3.2
+- **objc2-uniform-type-identifiers** 0.3.2
 - **objc2-web-kit** 0.3.2
 - **once_cell** 1.21.4
 - **open** 5.3.3  
   Copyright © `2015` `Sebastian Thiel`
 - **ordered-stream** 0.2.0
 - **os_pipe** 1.2.3
-- **pango** 0.18.3
-- **pango-sys** 0.18.0
+- **pango** 0.22.9
+- **pango-sys** 0.22.11
 - **parking** 2.2.1
 - **parking_lot** 0.12.5  
   Copyright (c) 2016 The Rust Project Developers
@@ -1105,24 +1082,14 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
 - **pathdiff** 0.2.3
 - **percent-encoding** 2.3.2  
   Copyright (c) 2013-2025 The rust-url developers
-- **phf** 0.13.1  
+- **phf** 0.14.0  
   Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi
-- **phf** 0.11.3  
+- **phf_generator** 0.14.0  
   Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi
-- **phf** 0.10.1
-- **phf** 0.8.0
-- **phf_generator** 0.13.1  
+- **phf_macros** 0.14.0  
   Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi
-- **phf_generator** 0.10.0
-- **phf_macros** 0.13.1  
+- **phf_shared** 0.14.0  
   Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi
-- **phf_macros** 0.10.0
-- **phf_shared** 0.13.1  
-  Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi
-- **phf_shared** 0.11.3  
-  Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi
-- **phf_shared** 0.10.0
-- **phf_shared** 0.8.0
 - **pin-project-lite** 0.2.19
 - **piper** 0.2.5
 - **plist** 1.10.0  
@@ -1132,32 +1099,13 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
 - **polling** 3.11.0
 - **powerfmt** 0.2.0  
   Copyright (c) 2023 Jacob Pratt et al.
-- **ppv-lite86** 0.2.21  
-  Copyright (c) 2019 The CryptoCorrosion Contributors
 - **precomputed-hash** 0.1.1  
   Copyright (c) 2017 Emilio Cobos Álvarez
-- **proc-macro-crate** 2.0.2
-- **proc-macro-crate** 1.3.1
 - **proc-macro-crate** 3.5.0
-- **proc-macro-error** 1.0.4  
-  Copyright (c) 2019-2020 CreepySkeleton
-- **proc-macro-error-attr** 1.0.4  
-  Copyright (c) 2019-2020 CreepySkeleton
-- **proc-macro-hack** 0.5.20+deprecated  
-  Copyright (c) 2018 David Tolnay
 - **proc-macro2** 1.0.106
 - **quick-xml** 0.41.0  
   Copyright (c) 2016 Johann Tuffe
 - **quote** 1.0.45
-- **rand** 0.8.6  
-  Copyright 2018 Developers of the Rand project  
-  Copyright (c) 2014 The Rust Project Developers
-- **rand_chacha** 0.3.1  
-  Copyright 2018 Developers of the Rand project  
-  Copyright (c) 2014 The Rust Project Developers
-- **rand_core** 0.6.4  
-  Copyright 2018 Developers of the Rand project  
-  Copyright (c) 2014 The Rust Project Developers
 - **raw-window-handle** 0.6.2  
   Copyright (c) 2019 Osspial
 - **regex** 1.12.3  
@@ -1166,7 +1114,7 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright (c) 2014 The Rust Project Developers
 - **regex-syntax** 0.8.11  
   Copyright (c) 2014 The Rust Project Developers
-- **rfd** 0.16.0  
+- **rfd** 0.18.0  
   Copyright (c) 2022 Bartłomiej Maryńczak
 - **rustc-hash** 2.1.2
 - **rustix** 1.1.6
@@ -1187,8 +1135,6 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
 - **serde_repr** 0.1.20
 - **serde_spanned** 1.1.1  
   Copyright (c) Individual contributors
-- **serde_spanned** 0.6.9  
-  Copyright (c) Individual contributors
 - **serde_with** 3.18.0  
   Copyright (c) 2015
 - **serde_with_macros** 3.18.0  
@@ -1198,16 +1144,12 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright (c) 2021 Chip Reed
 - **serialize-to-javascript-impl** 0.1.2  
   Copyright (c) 2021 Chip Reed
-- **servo_arc** 0.4.3
-- **servo_arc** 0.2.0
+- **servo_arc** 0.5.0
 - **sha2** 0.11.1  
   Copyright (c) 2016-2026 The RustCrypto Project Developers  
   Copyright (c) 2016 Artyom Pavlov  
   Copyright (c) 2009-2013 Mozilla Foundation
 - **shared_child** 1.1.1
-- **sigchld** 0.2.4
-- **signal-hook** 0.3.18  
-  Copyright (c) 2017 tokio-jsonrpc developers
 - **signal-hook-registry** 1.4.8  
   Copyright (c) 2017 tokio-jsonrpc developers
 - **simd-adler32** 0.3.9  
@@ -1215,24 +1157,19 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
 - **siphasher** 1.0.2  
   Copyright 2012-2016 The Rust Project Developers.  
   Copyright 2016-2026 Frank Denis.
-- **siphasher** 0.3.11  
-  Copyright 2012-2016 The Rust Project Developers.  
-  Copyright 2016-2023 Frank Denis.
 - **slab** 0.4.12  
   Copyright (c) 2019 Carl Lerche
 - **smallvec** 1.15.1  
   Copyright (c) 2018 The Servo Project Developers
 - **softbuffer** 0.4.8  
   Copyright 2022 Kirill Chibisov
-- **soup3** 0.5.0  
+- **soup3** 0.9.0  
   Copyright (c) 2013-2017, The Gtk-rs Project Developers.
-- **soup3-sys** 0.5.0  
+- **soup3-sys** 0.9.0  
   Copyright (c) 2013-2017, The Gtk-rs Project Developers.
 - **stable_deref_trait** 1.2.1  
   Copyright (c) 2017 Robert Grosse
-- **string_cache** 0.9.0  
-  Copyright (c) 2012-2013 Mozilla Foundation
-- **string_cache** 0.8.9  
+- **string_cache** 0.11.0  
   Copyright (c) 2012-2013 Mozilla Foundation
 - **strsim** 0.11.1  
   Copyright (c) 2015 Danny Guo  
@@ -1240,37 +1177,32 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright (c) 2018 Akash Kurdekar
 - **syn** 3.0.0
 - **syn** 2.0.117
-- **syn** 1.0.109
 - **synstructure** 0.13.2  
   Copyright 2016 Nika Layzell
-- **tauri** 2.12.7  
+- **tauri** 2.13.0  
   Copyright (c) 2017 - Present Tauri Apps Contributors
-- **tauri-codegen** 2.7.6  
+- **tauri-codegen** 2.8.0  
   Copyright (c) 2017 - Present Tauri Apps Contributors
-- **tauri-macros** 2.7.6  
+- **tauri-macros** 2.8.0  
   Copyright (c) 2017 - Present Tauri Apps Contributors
-- **tauri-plugin-dialog** 2.7.2  
+- **tauri-plugin-dialog** 2.9.0  
   Copyright (c) 2017 - Present Tauri Apps Contributors
-- **tauri-plugin-fs** 2.5.1  
+- **tauri-plugin-fs** 2.8.0  
   Copyright (c) 2017 - Present Tauri Apps Contributors
-- **tauri-plugin-opener** 2.5.4  
+- **tauri-plugin-opener** 2.7.3  
   Copyright (c) 2017 - Present Tauri Apps Contributors
-- **tauri-plugin-shell** 2.3.5  
+- **tauri-plugin-shell** 2.6.0  
   Copyright (c) 2017 - Present Tauri Apps Contributors
-- **tauri-runtime** 2.12.4  
+- **tauri-runtime** 2.13.0  
   Copyright (c) 2017 - Present Tauri Apps Contributors
-- **tauri-runtime-wry** 2.12.5  
+- **tauri-runtime-wry** 2.13.0  
   Copyright (c) 2017 - Present Tauri Apps Contributors
-- **tauri-utils** 2.10.4  
+- **tauri-utils** 2.11.0  
   Copyright (c) 2017 - Present Tauri Apps Contributors
 - **tendril** 0.5.0  
   Copyright (c) 2015 Keegan McAllister
-- **tendril** 0.4.3  
-  Copyright (c) 2015 Keegan McAllister
 - **thiserror** 2.0.20
-- **thiserror** 1.0.69
 - **thiserror-impl** 2.0.20
-- **thiserror-impl** 1.0.69
 - **time** 0.3.55  
   Copyright (c) Jacob Pratt et al.
 - **time-core** 0.1.9  
@@ -1282,12 +1214,6 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
 - **toml** 1.1.2+spec-1.1.0  
   Copyright (c) Individual contributors
 - **toml_datetime** 1.1.1+spec-1.1.0  
-  Copyright (c) Individual contributors
-- **toml_datetime** 0.6.3  
-  Copyright (c) 2014 Alex Crichton
-- **toml_edit** 0.20.2  
-  Copyright (c) Individual contributors
-- **toml_edit** 0.19.15  
   Copyright (c) Individual contributors
 - **toml_edit** 0.25.11+spec-1.1.0  
   Copyright (c) Individual contributors
@@ -1318,15 +1244,15 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
 - **walkdir** 2.5.0  
   Copyright (c) 2015 Andrew Gallant
-- **web_atoms** 0.2.3  
+- **web_atoms** 0.3.0  
   Copyright (c) 2014 The html5ever Project Developers
 - **web-time** 1.1.0  
   Copyright (c) 2023 dAxpeDDa
-- **webkit2gtk** 2.0.2  
+- **webkit2gtk** 3.1.0  
   Copyright (c) 2016 Boucher, Antoni <bouanto@zoho.com>  
   Copyright (c) 2017-2021, The Gtk-rs Project Developers.  
   Copyright (c) 2021, Tauri Programme within The Commons Conservancy
-- **webkit2gtk-sys** 2.0.2  
+- **webkit2gtk-sys** 3.1.0  
   Copyright (c) 2016 Boucher, Antoni <bouanto@zoho.com>
 - **webview2-com** 0.39.1
 - **webview2-com-macros** 0.8.1
@@ -1337,21 +1263,13 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright (c) 2020-2022 Tauri Programme within The Commons Conservancy
 - **windows** 0.62.2  
   Copyright (c) Microsoft Corporation.
-- **windows** 0.61.3  
-  Copyright (c) Microsoft Corporation.
 - **windows_x86_64_msvc** 0.53.1  
   Copyright (c) Microsoft Corporation.
 - **windows-collections** 0.3.2  
   Copyright (c) Microsoft Corporation.
-- **windows-collections** 0.2.0  
-  Copyright (c) Microsoft Corporation.
 - **windows-core** 0.62.2  
   Copyright (c) Microsoft Corporation.
-- **windows-core** 0.61.2  
-  Copyright (c) Microsoft Corporation.
 - **windows-future** 0.3.2  
-  Copyright (c) Microsoft Corporation.
-- **windows-future** 0.2.1  
   Copyright (c) Microsoft Corporation.
 - **windows-implement** 0.60.2  
   Copyright (c) Microsoft Corporation.
@@ -1359,19 +1277,11 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright (c) Microsoft Corporation.
 - **windows-link** 0.2.1  
   Copyright (c) Microsoft Corporation.
-- **windows-link** 0.1.3  
-  Copyright (c) Microsoft Corporation.
 - **windows-numerics** 0.3.1  
-  Copyright (c) Microsoft Corporation.
-- **windows-numerics** 0.2.0  
   Copyright (c) Microsoft Corporation.
 - **windows-result** 0.4.1  
   Copyright (c) Microsoft Corporation.
-- **windows-result** 0.3.4  
-  Copyright (c) Microsoft Corporation.
 - **windows-strings** 0.5.1  
-  Copyright (c) Microsoft Corporation.
-- **windows-strings** 0.4.2  
   Copyright (c) Microsoft Corporation.
 - **windows-sys** 0.61.2  
   Copyright (c) Microsoft Corporation.
@@ -1381,13 +1291,10 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright (c) Microsoft Corporation.
 - **windows-threading** 0.2.1  
   Copyright (c) Microsoft Corporation.
-- **windows-threading** 0.1.0  
-  Copyright (c) Microsoft Corporation.
 - **windows-version** 0.1.7  
   Copyright (c) Microsoft Corporation.
 - **winnow** 1.0.1
-- **winnow** 0.5.40
-- **wry** 0.57.3  
+- **wry** 0.58.2  
   Copyright (c) 2020-2023 Ngo Iok Ui & Tauri Programme within The Commons Conservancy
 - **x11** 2.21.0
 - **x11-dl** 2.21.0
@@ -1397,8 +1304,6 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
 - **zbus_names** 4.3.2  
   Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
-- **zerocopy** 0.8.48  
-  Copyright 2023 The Fuchsia Authors
 - **zmij** 1.0.21
 - **zvariant** 5.12.0  
   Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
@@ -1409,7 +1314,7 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
 ### Apache-2.0 (2)
 
 - **dunce** 1.0.5
-- **tao** 0.37.3
+- **tao** 0.38.0
 
 ### BSD-3-Clause (2)
 
@@ -1479,16 +1384,13 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   COPYRIGHT AND PERMISSION NOTICE  
   Copyright © 2020-2024 Unicode, Inc.
 
-### MPL-2.0 (8)
+### MPL-2.0 (5)
 
-- **cssparser** 0.37.0
-- **cssparser** 0.29.6
+- **cssparser** 0.38.0
 - **cssparser-macros** 0.7.1
-- **cssparser-macros** 0.6.1
 - **dtoa-short** 0.3.5
 - **option-ext** 0.2.0
-- **selectors** 0.38.0
-- **selectors** 0.24.0
+- **selectors** 0.41.0
 
 ### Apache-2.0 AND MIT (1)
 
