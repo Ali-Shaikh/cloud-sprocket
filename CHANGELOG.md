@@ -9,9 +9,15 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+## [0.9.25] - 2026-12-02
+
 ### Security
 
 - Updated Tauri to 2.13.0 and its compatible plugins. The maintained GTK/WebKit bindings and HTML tooling remove the glib and rand soundness warnings and the proc-macro-error and fxhash maintenance warnings.
+
+### Fixed
+
+- Bundled licence notices include every installed npm package version and its copyright text.
 
 ## [0.9.24] - 2026-12-02
 
@@ -1558,7 +1564,8 @@ Initial public release.
 - Lockable workspace flow and session landing page
 - Automated Windows and macOS CI builds
 
-[Unreleased]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.24...HEAD
+[Unreleased]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.25...HEAD
+[0.9.25]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.24...v0.9.25
 [0.9.24]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.23...v0.9.24
 [0.9.23]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.22...v0.9.23
 [0.9.22]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.21...v0.9.22

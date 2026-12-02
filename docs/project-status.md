@@ -2,10 +2,10 @@
 
 **Last updated:** 2 December 2026
 
-**Latest release:** [v0.9.24](https://github.com/Ali-Shaikh/cloud-sprocket/releases/tag/v0.9.24)
-**Recent releases:** v0.9.24 (Google Cloud operator actions and dependency security updates), v0.9.23 (Go and desktop security updates), v0.9.22 (S3 list errors and unloaded Azure cards), v0.9.21 (Google Cloud overview and failed lists)
+**Latest release:** [v0.9.25](https://github.com/Ali-Shaikh/cloud-sprocket/releases/tag/v0.9.25)
+**Recent releases:** v0.9.25 (Tauri dependency security updates), v0.9.24 (Google Cloud operator actions and dependency security updates), v0.9.23 (Go and desktop security updates), v0.9.22 (S3 list errors and unloaded Azure cards)
 
-**Post-v0.9.24 on `dev` (not yet released):** Tauri 2.13 and compatible plugins remove the glib and rand soundness warnings and the proc-macro-error and fxhash maintenance warnings.
+**Post-v0.9.25 on `dev` (not yet released):** None.
 
 CloudSprocket is a local-first desktop cloud workbench: React + TypeScript + Tauri v2 + Go sidecar. The PySide6 legacy app was removed in PR #67. The Tauri rewrite is the active product. The app is labelled **Developer Preview** (not production-ready).
 
