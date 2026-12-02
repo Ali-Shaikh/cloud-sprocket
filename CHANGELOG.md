@@ -9,6 +9,8 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+## [0.9.24] - 2026-12-02
+
 ### Added
 
 - Compute Engine can hard-reset a running VM after confirmation in write mode.
@@ -1552,7 +1554,8 @@ Initial public release.
 - Lockable workspace flow and session landing page
 - Automated Windows and macOS CI builds
 
-[Unreleased]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.23...HEAD
+[Unreleased]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.24...HEAD
+[0.9.24]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.23...v0.9.24
 [0.9.23]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.22...v0.9.23
 [0.9.22]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.21...v0.9.22
 [0.9.21]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.20...v0.9.21

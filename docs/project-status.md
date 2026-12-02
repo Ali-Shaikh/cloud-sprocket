@@ -1,11 +1,11 @@
 # CloudSprocket project status
 
-**Last updated:** 22 November 2026
+**Last updated:** 2 December 2026
 
-**Latest release:** [v0.9.23](https://github.com/Ali-Shaikh/cloud-sprocket/releases/tag/v0.9.23)
-**Recent releases:** v0.9.23 (Go and desktop security updates), v0.9.22 (S3 list errors and unloaded Azure cards), v0.9.21 (Google Cloud overview and failed lists), v0.9.20 (Cloud Storage create and copy)
+**Latest release:** [v0.9.24](https://github.com/Ali-Shaikh/cloud-sprocket/releases/tag/v0.9.24)
+**Recent releases:** v0.9.24 (Google Cloud operator actions and dependency security updates), v0.9.23 (Go and desktop security updates), v0.9.22 (S3 list errors and unloaded Azure cards), v0.9.21 (Google Cloud overview and failed lists)
 
-**Post-v0.9.23 on `dev` (not yet released):** None.
+**Post-v0.9.24 on `dev` (not yet released):** None.
 
 CloudSprocket is a local-first desktop cloud workbench: React + TypeScript + Tauri v2 + Go sidecar. The PySide6 legacy app was removed in PR #67. The Tauri rewrite is the active product. The app is labelled **Developer Preview** (not production-ready).
 
@@ -69,7 +69,7 @@ Four live service tabs (no longer Soon-only):
 
 | Service | Operations |
 |---------|------------|
-| Cloud Storage | List buckets/objects, prefix nav, upload/delete, **signed read URL** |
+| Cloud Storage | List buckets/objects, prefix nav, create bucket, upload/delete, copy within a bucket, **signed read URL** |
 | Compute Engine | List VMs, start, stop and hard reset |
 | Cloud Functions | List (1st and 2nd gen), select, invoke and delete |
 | GKE | List clusters and node pools, get credentials and update kubeconfig |
@@ -107,9 +107,10 @@ F-028 desktop providers and F-029 daemon domain extraction for the planned phase
 | Cosmos SQL query panel (Step 6 remainder) | Done in v0.9.15 |
 | Broader AWS write ops on inventory-only tabs (API GW, CFN, etc.) | Low priority; inventory-first by design |
 | Service enablement Phase 4 onboarding wizard | v0.9.x polish |
-| Deeper GCP workspace (IAM, more mutations, SDK path) | v0.10 decision |
+| Deeper GCP workspace (Pub/Sub, Secret Manager, Cloud Logging, Cloud SQL, IAM; SDK path undecided) | Next service slices; v0.10 scope decision |
 | Legacy AWS: Who Am I, SSO login/logout UI, open-config folder | Breadth vs polish |
 | Performance Phase 4 (partial snapshots, push events) | v0.10 stabilisation |
+| Upstream Rust advisory warnings | Eight open trackers: #219, #228, #234, #235, #435, #436, #437, #444; require upstream fixes or dependency migrations |
 | Release signing + auto-update | v1.0 |
 | Hosted recipe registry | v2.0 |
 | floci-az official Postgres image | External; local build works |
