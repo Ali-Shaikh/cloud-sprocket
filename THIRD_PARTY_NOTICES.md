@@ -16,7 +16,7 @@ This file is generated. Regenerate after dependency changes with:
 pnpm --dir apps/desktop run generate:notices
 ```
 
-Generated: 2026-11-26
+Generated: 2026-12-02
 
 ## Desktop frontend (86 npm packages)
 
@@ -1123,7 +1123,7 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
   Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi
 - **phf_shared** 0.10.0
 - **phf_shared** 0.8.0
-- **pin-project-lite** 0.2.17
+- **pin-project-lite** 0.2.19
 - **piper** 0.2.5
 - **plist** 1.10.0  
   Copyright (c) 2015 Edward Barnard
