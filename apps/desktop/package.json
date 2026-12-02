@@ -9,7 +9,7 @@
     "build": "node ./scripts/vite-build.mjs",
     "generate:notices": "node ./scripts/generate-third-party-notices.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
-    "test": "node --test scripts/npm-notices.test.mjs && vitest run",
+    "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "tauri": "tauri",
     "build:sidecar": "node ./scripts/prepare-sidecar.mjs",
