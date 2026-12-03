@@ -9,6 +9,8 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+## [0.9.26] - 2026-12-03
+
 ### Added
 
 - Pub/Sub lists topics and subscriptions for the open Google Cloud project. Text publishing requires write mode, a selected topic and confirmation, and returns the published message ID.
@@ -1568,7 +1570,8 @@ Initial public release.
 - Lockable workspace flow and session landing page
 - Automated Windows and macOS CI builds
 
-[Unreleased]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.25...HEAD
+[Unreleased]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.26...HEAD
+[0.9.26]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.25...v0.9.26
 [0.9.25]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.24...v0.9.25
 [0.9.24]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.23...v0.9.24
 [0.9.23]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.22...v0.9.23
