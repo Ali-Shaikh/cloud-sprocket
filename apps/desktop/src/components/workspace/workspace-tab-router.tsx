@@ -8,7 +8,7 @@ import { overviewNavigateToParams, resolveOverviewProvider } from "@/lib/navigat
 import { formatBackendError, normaliseWorkspaceSnapshot } from "@/lib/workspace-snapshot";
 import { toActivityEntries } from "@/lib/workspace-shell";
 import { useGcpComputeLifecycle } from "@/hooks/use-gcp-compute-lifecycle";
-import { useGcpPubsubPublish } from "@/hooks/use-gcp-pubsub-publish";
+import { EMPTY_PUBSUB_DRAFT, pubsubDraftKey, useGcpPubsubPublish } from "@/hooks/use-gcp-pubsub-publish";
 import { useNavigateToResource } from "@/hooks/use-navigate-to-resource";
 import type {
   GcpCloudFunctionInvokeResult,
@@ -53,7 +53,7 @@ export function WorkspaceTabRouter(props: WorkspaceTabRouterProps): ReactNode {
   const [gcpSignedUrlResult, setGcpSignedUrlResult] = useState<GcpStorageSignUrlResult | undefined>();
   const [gcpSignedUrlStatus, setGcpSignedUrlStatus] = useState("");
   const { pendingProfiles, runLifecycle } = useGcpComputeLifecycle();
-  const { pendingProfiles: pubsubPendingProfiles, runPublish } = useGcpPubsubPublish();
+  const { pendingProfiles: pubsubPendingProfiles, drafts: pubsubDrafts, updateDraft, runPublish } = useGcpPubsubPublish();
   const {
     activeWorkspaceTabId,
     setActiveWorkspaceTabId,
@@ -415,13 +415,16 @@ export function WorkspaceTabRouter(props: WorkspaceTabRouterProps): ReactNode {
   if (session.isLocked && activeWorkspaceTabId === "gcp-pubsub") {
     const profileId = activeWorkspace.profile?.profileId ?? "";
     const projectId = activeWorkspace.profile?.attributes.find((field) => field.label.toLowerCase() === "project")?.value ?? "";
+    const draftKey = pubsubDraftKey(profileId, projectId);
     return <GcpPubsubView
       key={`${profileId}|${projectId}`}
       workspace={activeWorkspace}
       inventoryLoading={props.gcpInventoryLoading}
       publishing={pubsubPendingProfiles.has(profileId)}
+      draft={pubsubDrafts[draftKey] ?? EMPTY_PUBSUB_DRAFT}
+      onDraftChange={(patch) => updateDraft(draftKey, patch)}
       onRefresh={() => { void refreshDiscovery(); }}
-      onPublish={(topic, message) => runPublish(profileId, async () => {
+      onPublish={(topic, message) => runPublish({ profileId, projectId, topic, message }, async () => {
         try {
           const response = await backendRequest<{ result: GcpPubsubPublishResult }>("gcp.pubsub.publish", { profileId, projectId, topic, message });
           notify("success", `Published message ${response.result.messageId} to ${topic}`);

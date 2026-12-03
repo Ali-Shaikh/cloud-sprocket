@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@/lib/theme";
 import { normaliseWorkspaceSnapshot } from "@/lib/workspace-snapshot";
 import type { GcpPubsubPublishResult, WorkspaceSnapshot } from "@/types/backend";
-import GcpPubsubView from "./GcpPubsubView";
+import GcpPubsubView, { type GcpPubsubViewProps } from "./GcpPubsubView";
+import { EMPTY_PUBSUB_DRAFT, pubsubDraftKey, useGcpPubsubPublish } from "@/hooks/use-gcp-pubsub-publish";
 
 const topic = "projects/platform-prod/topics/events";
 const workspace = normaliseWorkspaceSnapshot({
@@ -16,9 +17,23 @@ const workspace = normaliseWorkspaceSnapshot({
   gcpPubsubSubscriptions: [{ name: "projects/platform-prod/subscriptions/worker", shortName: "worker", topic, deliveryType: "Pull", ackDeadlineSeconds: 10 }],
 });
 
+function Harness({ visible = true, ...props }: Pick<GcpPubsubViewProps, "workspace" | "onRefresh" | "onPublish"> & { visible?: boolean }) {
+  const controller = useGcpPubsubPublish();
+  const profileId = props.workspace.profile?.profileId ?? "";
+  const projectId = props.workspace.profile?.attributes.find((field) => field.label === "Project")?.value ?? "";
+  const key = pubsubDraftKey(profileId, projectId);
+  if (!visible) return null;
+  return <GcpPubsubView {...props}
+    draft={controller.drafts[key] ?? EMPTY_PUBSUB_DRAFT}
+    onDraftChange={(patch) => controller.updateDraft(key, patch)}
+    publishing={controller.pendingProfiles.has(profileId)}
+    onPublish={(target, message) => controller.runPublish({ profileId, projectId, topic: target, message }, () => props.onPublish(target, message))}
+  />;
+}
+
 function setup(overrides: Partial<WorkspaceSnapshot> = {}, onPublish = vi.fn(async () => ({ topic, messageId: "123" }))) {
   const props = { workspace: { ...workspace, ...overrides }, onPublish, onRefresh: vi.fn() };
-  const rendered = render(<ThemeProvider><GcpPubsubView {...props} /></ThemeProvider>);
+  const rendered = render(<ThemeProvider><Harness {...props} /></ThemeProvider>);
   return { ...rendered, props, onPublish };
 }
 
@@ -78,7 +93,7 @@ describe("GcpPubsubView", () => {
     const { rerender, props, onPublish } = setup();
     enterMessage();
     fireEvent.click(screen.getByRole("button", { name: "Publish message" }));
-    rerender(<ThemeProvider><GcpPubsubView {...props} workspace={{ ...workspace, gcpPubsubTopics: [] }} /></ThemeProvider>);
+    rerender(<ThemeProvider><Harness {...props} workspace={{ ...workspace, gcpPubsubTopics: [] }} /></ThemeProvider>);
     expect(screen.getByRole("button", { name: "Confirm publish" })).toBeDisabled();
     expect(onPublish).not.toHaveBeenCalled();
   });
@@ -88,6 +103,21 @@ describe("GcpPubsubView", () => {
     enterMessage("界".repeat(22000));
     expect(screen.getByRole("alert")).toHaveTextContent("64 KiB");
     expect(screen.getByRole("button", { name: "Publish message" })).toBeDisabled();
+  });
+
+  it("retains a failed draft and retry warning when its tab unmounts", async () => {
+    let reject!: (error: Error) => void;
+    const onPublish = vi.fn(() => new Promise<GcpPubsubPublishResult>((_, fail) => { reject = fail; }));
+    const { rerender, props } = setup({}, onPublish);
+    enterMessage("draft from the previous tab");
+    fireEvent.click(screen.getByRole("button", { name: "Publish message" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm publish" }));
+    rerender(<ThemeProvider><Harness {...props} visible={false} /></ThemeProvider>);
+    await act(async () => { reject(new Error("Publishing may have succeeded; check subscribers before retrying")); });
+    rerender(<ThemeProvider><Harness {...props} /></ThemeProvider>);
+    expect(screen.getByLabelText("Message (UTF-8 text)")).toHaveValue("draft from the previous tab");
+    expect(screen.getByRole("alert")).toHaveTextContent("may have succeeded");
+    expect(onPublish).toHaveBeenCalledTimes(1);
   });
 
   it("shows a failed list as unavailable while keeping the other resource list", () => {

@@ -4,16 +4,21 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"log"
 	"strings"
 	"testing"
 
 	"cloudsprocket/backend/daemon/internal/models"
+	"cloudsprocket/backend/daemon/internal/rpc"
 )
 
 type stubGcpPubsub struct {
+	publishErr                                  error
 	onPublish                                   func()
 	onList                                      func()
 	topics                                      []models.GcpPubsubTopic
@@ -64,7 +69,65 @@ func (s *stubGcpPubsub) PublishPubsubMessage(_ context.Context, _ models.Profile
 		s.onPublish()
 	}
 	s.lastMessage = message
-	return models.GcpPubsubPublishResult{Topic: topic, MessageID: "123"}, nil
+	return models.GcpPubsubPublishResult{Topic: topic, MessageID: "123"}, s.publishErr
+}
+
+func TestGcpPubsubUncertainOutcomeSurvivesRPCWithoutBodyInDiagnostics(t *testing.T) {
+	for _, publishErr := range []error{errors.New("private-body"), fmt.Errorf("private-body: %w", context.DeadlineExceeded)} {
+		service := gcpStorageTestService(t, &stubGcpStorageInventory{})
+		inv := &stubGcpPubsub{topics: []models.GcpPubsubTopic{{Name: "projects/platform-prod/topics/events"}}, publishErr: publishErr}
+		service.gcpPubsub = inv
+		lockGcpWorkspace(t, service)
+		if _, err := service.Handle(context.Background(), "session.setWriteMode", []byte(`{"enabled":true}`), nil); err != nil {
+			t.Fatal(err)
+		}
+		var output, diagnostics bytes.Buffer
+		server := rpc.NewWithLogger(service, log.New(&diagnostics, "", 0))
+		input := `{"jsonrpc":"2.0","id":"publish","method":"gcp.pubsub.publish","params":{"profileId":"default","projectId":"platform-prod","topic":"projects/platform-prod/topics/events","message":"private-body"}}` + "\n"
+		if err := server.Serve(context.Background(), strings.NewReader(input), &output); err != nil {
+			t.Fatal(err)
+		}
+		var response struct {
+			Error struct {
+				Message string `json:"message"`
+				Data    struct {
+					Code string `json:"code"`
+				} `json:"data"`
+			} `json:"error"`
+		}
+		if err := json.Unmarshal(output.Bytes(), &response); err != nil {
+			t.Fatal(err)
+		}
+		if response.Error.Data.Code != "pubsub_publish_uncertain" || !strings.Contains(response.Error.Message, "may have succeeded") {
+			t.Fatalf("unsafe retry guidance: %s", output.String())
+		}
+		if strings.Contains(output.String(), "private-body") || strings.Contains(diagnostics.String(), "private-body") {
+			t.Fatal("message body leaked across RPC diagnostics")
+		}
+	}
+}
+
+func TestGcpPubsubDiscoveryRefreshClearsFreshCaches(t *testing.T) {
+	service := gcpStorageTestService(t, &stubGcpStorageInventory{})
+	inv := &stubGcpPubsub{topics: []models.GcpPubsubTopic{{Name: "projects/platform-prod/topics/events"}}}
+	service.gcpPubsub = inv
+	lockGcpWorkspace(t, service)
+	read := func() models.WorkspaceSnapshot {
+		value, err := service.Handle(context.Background(), "gcp.inventory.get", []byte(`{"scope":"pubsub"}`), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return value.(models.WorkspaceSnapshot)
+	}
+	read()
+	inv.topics = []models.GcpPubsubTopic{{Name: "projects/platform-prod/topics/orders"}}
+	if read().GcpPubsubTopics[0].Name != "projects/platform-prod/topics/events" {
+		t.Fatal("test did not populate the fresh cache")
+	}
+	service.runRefresh(models.JobStatus{JobID: "refresh-pubsub", Label: "Refresh Discovery"}, nil)
+	if read().GcpPubsubTopics[0].Name != "projects/platform-prod/topics/orders" {
+		t.Fatal("Refresh Discovery retained old Pub/Sub rows")
+	}
 }
 
 func TestGcpPubsubInventoryIsDeferredAndScoped(t *testing.T) {

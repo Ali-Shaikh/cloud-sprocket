@@ -96,7 +96,7 @@ func (s *Service) handleGcpPubsubPublish(ctx context.Context, params json.RawMes
 		return nil, err
 	}
 	if strings.TrimSpace(request.Message) == "" || !utf8.ValidString(request.Message) || len(request.Message) > 64*1024 {
-		return nil, errors.New("a UTF-8 message between 1 byte and 64 KiB is required")
+		return nil, pubsubPublicError("pubsub_invalid_message", "A UTF-8 message between 1 byte and 64 KiB is required.")
 	}
 	profile, err := s.pubsubPublishProfile(ctx, request.ProfileID, request.ProjectID)
 	if err != nil {
@@ -108,7 +108,7 @@ func (s *Service) handleGcpPubsubPublish(ctx context.Context, params json.RawMes
 	// the pinned project's current list. This also handles project ID/number aliases.
 	topics, err := s.gcpPubsub.ListPubsubTopics(actionCtx, profile)
 	if err != nil {
-		return nil, fmt.Errorf("could not verify the Pub/Sub topic: %w", err)
+		return nil, pubsubPublicError("pubsub_topic_unverified", "Could not verify the Pub/Sub topic. Refresh Discovery and check project permissions before publishing.")
 	}
 	found := false
 	for _, topic := range topics {
@@ -118,7 +118,7 @@ func (s *Service) handleGcpPubsubPublish(ctx context.Context, params json.RawMes
 		}
 	}
 	if !found {
-		return nil, errors.New("the Pub/Sub topic is no longer in this project's inventory; refresh and select it again")
+		return nil, pubsubPublicError("pubsub_topic_unavailable", "The Pub/Sub topic is no longer in this project's inventory. Refresh Discovery and select it again.")
 	}
 	profile, err = s.pubsubPublishProfile(ctx, request.ProfileID, request.ProjectID)
 	if err != nil {
@@ -126,7 +126,7 @@ func (s *Service) handleGcpPubsubPublish(ctx context.Context, params json.RawMes
 	}
 	result, err := s.gcpPubsub.PublishPubsubMessage(actionCtx, profile, request.Topic, request.Message)
 	if err != nil {
-		return nil, err
+		return nil, pubsubPublicError("pubsub_publish_uncertain", "Pub/Sub did not confirm publishing. It may have succeeded. Check subscribers before retrying, and check the topic permissions, message schema and API availability.")
 	}
 	// An activity-log failure must not turn an acknowledged publish into a
 	// reported failure, which could cause an operator to send a duplicate.
@@ -139,7 +139,7 @@ func (s *Service) handleGcpPubsubPublish(ctx context.Context, params json.RawMes
 func (s *Service) pubsubPublishProfile(ctx context.Context, profileID, projectID string) (models.ProfileSummary, error) {
 	var none models.ProfileSummary
 	if !s.isServiceEnabled("gcp", "gcp-pubsub") {
-		return none, errors.New("Pub/Sub is disabled in settings")
+		return none, pubsubPublicError("service_disabled", "Pub/Sub is disabled in settings.")
 	}
 	snapshot, err := s.discovery.Discover()
 	if err != nil {
@@ -150,14 +150,18 @@ func (s *Service) pubsubPublishProfile(ctx context.Context, profileID, projectID
 		return none, err
 	}
 	if !session.IsLocked || session.CurrentProviderID != "gcp" {
-		return none, errors.New("open a locked GCP workspace before publishing")
+		return none, pubsubPublicError("gcp_workspace_required", "Open a locked GCP workspace before publishing.")
 	}
 	profile, ok := findProfile(filterProfiles(snapshot.Profiles, "gcp"), session.SelectedProfileID)
 	if !ok || profileID != profile.ProfileID || projectID == "" || projectID != gcpProfileProject(profile) {
-		return none, errors.New("the GCP profile or project changed; select the topic again")
+		return none, pubsubPublicError("gcp_context_changed", "The GCP profile or project changed. Refresh Discovery and select the topic again.")
 	}
 	if !effectiveGcpWritesEnabled(session, profile) {
-		return none, errors.New(gcpWriteModeRequiredMessage)
+		return none, pubsubPublicError("gcp_write_mode_required", gcpWriteModeRequiredMessage)
 	}
 	return profile, nil
+}
+
+func pubsubPublicError(code, message string) error {
+	return &publicError{jsonRPCCode: -32004, stableCode: code, safeMessage: message}
 }

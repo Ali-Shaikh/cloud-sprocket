@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { actionCapabilityState } from "@/lib/action-capabilities";
+import type { PubsubDraft } from "@/hooks/use-gcp-pubsub-publish";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -21,6 +22,8 @@ export type GcpPubsubViewProps = {
   workspace: WorkspaceSnapshot;
   inventoryLoading?: boolean;
   publishing?: boolean;
+  draft: PubsubDraft;
+  onDraftChange: (patch: Partial<PubsubDraft>) => void;
   onRefresh: () => void;
   onPublish: (topic: string, message: string) => Promise<GcpPubsubPublishResult>;
 };
@@ -30,13 +33,10 @@ function InventoryStatus({ status }: { status?: string }) {
   return <InlineBanner tone={status.startsWith("Could not") ? "warning" : "info"} title={status.split("\n")[0]} description={status.split("\n").slice(1).join(" ")} />;
 }
 
-export default function GcpPubsubView({ workspace, inventoryLoading = false, publishing = false, onRefresh, onPublish }: GcpPubsubViewProps) {
+export default function GcpPubsubView({ workspace, inventoryLoading = false, publishing = false, draft, onDraftChange, onRefresh, onPublish }: GcpPubsubViewProps) {
   const [filter, setFilter] = useState("");
-  const [selectedName, setSelectedName] = useState("");
-  const [message, setMessage] = useState("");
+  const { selectedName, message, error, result } = draft;
   const [confirmation, setConfirmation] = useState<{ topic: string; message: string } | null>(null);
-  const [error, setError] = useState("");
-  const [result, setResult] = useState<GcpPubsubPublishResult>();
   const [localPending, setLocalPending] = useState(false);
   const submitting = useRef(false);
   const topics = workspace.gcpPubsubTopics ?? [];
@@ -55,15 +55,11 @@ export default function GcpPubsubView({ workspace, inventoryLoading = false, pub
     if (!confirmation || !canPublish || confirmation.topic !== selected?.name || submitting.current) return;
     submitting.current = true;
     setLocalPending(true);
-    setError("");
-    setResult(undefined);
     try {
-      const published = await onPublish(confirmation.topic, confirmation.message);
-      setResult(published);
-      setMessage("");
+      await onPublish(confirmation.topic, confirmation.message);
       setConfirmation(null);
-    } catch (failure: unknown) {
-      setError(failure instanceof Error ? failure.message : String(failure));
+    } catch {
+      // The router retains the failed draft and outcome even after this tab unmounts.
     } finally {
       submitting.current = false;
       setLocalPending(false);
@@ -84,7 +80,7 @@ export default function GcpPubsubView({ workspace, inventoryLoading = false, pub
         <ResourceTable
           columns={[{ id: "name", label: "Topic" }, { id: "state", label: "State" }, { id: "schema", label: "Schema" }]}
           rows={visibleTopics} getRowKey={(topic) => topic.name} selectedKey={selected?.name}
-          onRowClick={(topic) => { if (!busy) { setSelectedName(topic.name); setError(""); setResult(undefined); setConfirmation(null); } }}
+          onRowClick={(topic) => { if (!busy) { onDraftChange({ selectedName: topic.name, error: "", result: undefined }); setConfirmation(null); } }}
           renderCell={(topic, column) => column === "name" ? topic.shortName : column === "state" ? topic.state || "Unknown" : topic.schema ? `${topic.schema} (${topic.encoding || "unknown encoding"})` : "None"}
           getCellTitle={(topic) => topic.name}
           emptyState={<EmptyState title={inventoryLoading ? "Loading topics" : workspace.gcpPubsubTopicsStatusMessage?.startsWith("Could not") ? "Topics unavailable" : query ? "No matching topics" : "No topics found"} description="Refresh to load the project's Pub/Sub topics." />}
@@ -95,7 +91,7 @@ export default function GcpPubsubView({ workspace, inventoryLoading = false, pub
         <p className="break-all text-sm">{selected ? selected.name : "Select a topic above."}</p>
         {!publishCapability.enabled ? <p className="text-sm text-muted-foreground">Enable write mode for this GCP workspace to publish messages. {publishCapability.reason}</p> : null}
         <label htmlFor="pubsub-message" className="text-sm font-medium">Message (UTF-8 text)</label>
-        <Textarea id="pubsub-message" value={message} disabled={busy} onChange={(event) => setMessage(event.target.value)} placeholder="Enter a message for the selected topic" />
+        <Textarea id="pubsub-message" value={message} disabled={busy} onChange={(event) => onDraftChange({ message: event.target.value })} placeholder="Enter a message for the selected topic" />
         <p className="text-xs text-muted-foreground">{byteCount} / 65536 bytes. Messages can trigger work in connected subscribers.</p>
         {byteCount > 65536 ? <p role="alert">The message exceeds the 64 KiB limit.</p> : null}
         {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
