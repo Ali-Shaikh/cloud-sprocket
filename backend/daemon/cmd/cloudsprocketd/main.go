@@ -16,9 +16,9 @@ import (
 	"cloudsprocket/backend/daemon/internal/awsadapter"
 	"cloudsprocket/backend/daemon/internal/azureadapter"
 	"cloudsprocket/backend/daemon/internal/config"
-	"cloudsprocket/backend/daemon/internal/gcpadapter"
 	"cloudsprocket/backend/daemon/internal/discovery"
 	"cloudsprocket/backend/daemon/internal/dockerruntime"
+	"cloudsprocket/backend/daemon/internal/gcpadapter"
 	"cloudsprocket/backend/daemon/internal/rpc"
 	"cloudsprocket/backend/daemon/internal/store"
 	"cloudsprocket/backend/daemon/internal/sysenv"
@@ -71,6 +71,7 @@ func main() {
 		GcpCompute:     gcpadapter.NewInventory(settings),
 		GcpFunctions:   gcpadapter.NewInventory(settings),
 		GcpGke:         gcpadapter.NewInventory(settings),
+		GcpPubsub:      gcpadapter.NewInventory(settings),
 		Docker:         dockerruntime.New(settings),
 		// LocalStack and AzureRuntime left nil so NewFromDeps applies defaults.
 	})

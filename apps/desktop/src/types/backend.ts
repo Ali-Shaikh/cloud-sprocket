@@ -329,6 +329,28 @@ export interface GcpGkeCluster {
   summary?: string;
 }
 
+export interface GcpPubsubTopic {
+  name: string;
+  shortName: string;
+  state?: string;
+  schema?: string;
+  encoding?: string;
+}
+
+export interface GcpPubsubSubscription {
+  name: string;
+  shortName: string;
+  topic: string;
+  deliveryType: string;
+  state?: string;
+  ackDeadlineSeconds: number;
+}
+
+export interface GcpPubsubPublishResult {
+  topic: string;
+  messageId: string;
+}
+
 export interface GcpGkeNodePool {
   name: string;
   status?: string;
@@ -1294,6 +1316,10 @@ export interface WorkspaceSnapshot {
   /** Present after GCP GKE enrichment; omit in fixtures/mocks. */
   gcpGkeClusters?: GcpGkeCluster[];
   gcpGkeNodePools?: GcpGkeNodePool[];
+  gcpPubsubTopics?: GcpPubsubTopic[];
+  gcpPubsubSubscriptions?: GcpPubsubSubscription[];
+  gcpPubsubTopicsStatusMessage?: string;
+  gcpPubsubSubscriptionsStatusMessage?: string;
   selectedS3BucketName?: string;
   selectedS3ObjectKey?: string;
   s3PrefixFilter?: string;

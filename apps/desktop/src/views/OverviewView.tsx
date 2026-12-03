@@ -26,6 +26,7 @@ import {
   type RuntimeHealthTargetId,
 } from "@/lib/runtime-health";
 import { azureInventoryLoaded, type AzureInventoryScope } from "@/lib/azure-inventory";
+import type { GcpInventoryScope } from "@/lib/gcp-inventory";
 import { HiddenResourcesHint } from "@/components/overview/hidden-resources-hint";
 import type { HiddenResourceHit, SessionSnapshot, WorkspaceSnapshot } from "@/types/backend";
 
@@ -134,7 +135,7 @@ function statsForEnabledTabs(
 function gcpScopeStat(
   workspace: WorkspaceSnapshot,
   label: string,
-  scope: "gcs" | "gce" | "gcf" | "gke",
+  scope: GcpInventoryScope,
   count: number,
   tabId: string,
 ): StatItem {
@@ -277,6 +278,13 @@ export default function OverviewView({
         "gke",
         workspace.gcpGkeClusters?.length ?? 0,
         "gcp-gke",
+      ),
+      gcpScopeStat(
+        workspace,
+        "Pub/Sub resources",
+        "pubsub",
+        (workspace.gcpPubsubTopics?.length ?? 0) + (workspace.gcpPubsubSubscriptions?.length ?? 0),
+        "gcp-pubsub",
       ),
     ];
     stats.push(...statsForEnabledTabs(gcpCards, session.workspaceTabs));

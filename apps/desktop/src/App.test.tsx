@@ -264,6 +264,15 @@ vi.mock("./lib/backend", () => ({
         };
       case "gcp.inventory.get": {
         const scope = String(params?.scope ?? "");
+        if (scope === "pubsub") {
+          return {
+            ...workspaceFixture,
+            gcpPubsubTopics: [{ name: "projects/platform-prod/topics/events", shortName: "events", state: "ACTIVE" }],
+            gcpPubsubSubscriptions: [],
+            gcpInventory: { pubsub: { loaded: true } },
+            gcpStorageBuckets: [], gcpComputeInstances: [], gcpFunctions: [], gcpGkeClusters: [],
+          };
+        }
         if (scope === "gce") {
           return {
             ...workspaceFixture,
@@ -2749,7 +2758,7 @@ describe("App", () => {
     });
   }, 15000);
 
-  it("loads GCP storage when deferred workspace.get only has status copy and keeps the other tab", async () => {
+  it("loads deferred GCP Storage, Compute and Pub/Sub without clearing previous inventories", async () => {
     const gcpProvider: ProviderSummary = {
       providerId: "gcp",
       label: "GCP",
@@ -2798,6 +2807,7 @@ describe("App", () => {
           summary: "VMs",
           detail: "Compute panel",
         },
+        { tabId: "gcp-pubsub", label: "Pub/Sub", summary: "Topics", detail: "Pub/Sub panel" },
       ],
     };
     workspaceFixture = {
@@ -2853,6 +2863,12 @@ describe("App", () => {
       expect(inventoryCalls.filter((call) => call[1]?.scope === "gcs")).toHaveLength(1);
       expect(inventoryCalls.filter((call) => call[1]?.scope === "gce")).toHaveLength(1);
     });
+    await act(async () => { fireEvent.click(gcpNav.getByRole("button", { name: /Pub\/Sub/ })); });
+    expect(await screen.findByRole("heading", { name: "Pub/Sub" })).toBeInTheDocument();
+    expect(await screen.findByText("events")).toBeInTheDocument();
+    await act(async () => { fireEvent.click(gcpNav.getByRole("button", { name: /Cloud Storage/ })); });
+    expect(await screen.findByText("platform-artifacts")).toBeInTheDocument();
+    expect(vi.mocked(backendRequest).mock.calls.filter(([method, params]) => method === "gcp.inventory.get" && params?.scope === "pubsub")).toHaveLength(1);
   }, 15000);
 
   it("refetches an open GCP tab after Refresh Discovery clears loaded rows", async () => {

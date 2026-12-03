@@ -162,6 +162,8 @@ export const emptyWorkspace: WorkspaceSnapshot = {
   gcpFunctions: [],
   gcpGkeClusters: [],
   gcpGkeNodePools: [],
+  gcpPubsubTopics: [],
+  gcpPubsubSubscriptions: [],
   s3Buckets: [],
   s3Objects: [],
   s3ObjectMetadata: [],
@@ -932,6 +934,15 @@ export function mergeGcpInventoryScope(
         gcpGkeNodePools: normalised.gcpGkeNodePools,
       });
       break;
+    case "pubsub":
+      merged = normaliseWorkspaceSnapshot({
+        ...current,
+        gcpPubsubTopics: normalised.gcpPubsubTopics,
+        gcpPubsubSubscriptions: normalised.gcpPubsubSubscriptions,
+        gcpPubsubTopicsStatusMessage: normalised.gcpPubsubTopicsStatusMessage,
+        gcpPubsubSubscriptionsStatusMessage: normalised.gcpPubsubSubscriptionsStatusMessage,
+      });
+      break;
     default:
       merged = normalised;
   }
@@ -1436,6 +1447,8 @@ export function normaliseWorkspaceSnapshot(snapshot: Partial<WorkspaceSnapshot> 
     gcpGkeStatusMessage: source.gcpGkeStatusMessage,
     gcpGkeClusters: normaliseArray(source.gcpGkeClusters).map(normaliseGcpGkeCluster),
     gcpGkeNodePools: normaliseArray(source.gcpGkeNodePools).map(normaliseGcpGkeNodePool),
+    gcpPubsubTopics: normaliseArray(source.gcpPubsubTopics),
+    gcpPubsubSubscriptions: normaliseArray(source.gcpPubsubSubscriptions),
     s3Buckets: normaliseArray(source.s3Buckets).map(normaliseS3Bucket),
     s3Objects: normaliseArray(source.s3Objects).map(normaliseS3Object),
     s3ObjectsNextToken: source.s3ObjectsNextToken,

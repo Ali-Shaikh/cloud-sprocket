@@ -8,12 +8,23 @@ import {
   gcpInventoryLoadedScopesKey,
   gcpInventoryResultStillCurrent,
   gcpInventoryViewLoading,
+  gcpInventoryScopeForTab,
   markGcpInventoryFetchError,
   shouldFetchGcpInventory,
 } from "./gcp-inventory";
 import type { WorkspaceSnapshot } from "@/types/backend";
 
 describe("gcpInventoryLoaded", () => {
+  it("loads Pub/Sub once per tab and retries failed scopes on re-entry", () => {
+    expect(gcpInventoryScopeForTab("gcp-pubsub")).toBe("pubsub");
+    const empty = { gcpPubsubTopics: [], gcpPubsubSubscriptions: [] } as unknown as WorkspaceSnapshot;
+    expect(shouldFetchGcpInventory(empty, "pubsub", false)).toBe(true);
+    const failed = markGcpInventoryFetchError(empty, "pubsub", "Could not list topics");
+    expect(failed.gcpPubsubTopicsStatusMessage).toBe("Could not list topics");
+    expect(failed.gcpPubsubSubscriptionsStatusMessage).toBe("Could not list topics");
+    expect(shouldFetchGcpInventory(failed, "pubsub", false)).toBe(false);
+    expect(shouldFetchGcpInventory(failed, "pubsub", false, true)).toBe(true);
+  });
   it("matches the snapshot flag even when the status copy changes", () => {
     const workspace = {
       gcpStorageStatusMessage: "No Cloud Storage buckets are currently available for this GCP project.",

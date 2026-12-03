@@ -419,6 +419,15 @@ describe("formatBackendError", () => {
 });
 
 describe("mergeGcpInventoryScope", () => {
+  it("merges Pub/Sub without clearing loaded Storage rows", () => {
+    const current = normaliseWorkspaceSnapshot({ gcpStorageBuckets: [{ name: "keep-me" }], gcpInventory: { gcs: { loaded: true } } });
+    const incoming = normaliseWorkspaceSnapshot({ gcpPubsubTopics: [{ name: "projects/demo/topics/events", shortName: "events" }], gcpPubsubSubscriptions: [], gcpPubsubSubscriptionsStatusMessage: "Could not list subscriptions", gcpInventory: { pubsub: { loaded: true, emptyReason: "error" } } });
+    const merged = mergeGcpInventoryScope(current, incoming, "pubsub");
+    expect(merged.gcpStorageBuckets).toEqual([{ name: "keep-me" }]);
+    expect(merged.gcpPubsubTopics?.[0].shortName).toBe("events");
+    expect(merged.gcpPubsubSubscriptionsStatusMessage).toBe("Could not list subscriptions");
+    expect(merged.gcpInventory).toEqual({ gcs: { loaded: true }, pubsub: { loaded: true, emptyReason: "error" } });
+  });
   it("keeps previously loaded scopes and records the incoming scope flag", () => {
     const current = normaliseWorkspaceSnapshot({
       gcpInventory: { gcs: { loaded: true } },

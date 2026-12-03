@@ -9,6 +9,10 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+### Added
+
+- Pub/Sub lists topics and subscriptions for the open Google Cloud project. Text publishing requires write mode, a selected topic and confirmation, and returns the published message ID.
+
 ## [0.9.25] - 2026-12-02
 
 ### Security

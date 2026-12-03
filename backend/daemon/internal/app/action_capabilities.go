@@ -247,6 +247,9 @@ func buildGcpActionCapabilities(
 		"gke": {
 			gcpActionCapability(session, profile, "getCredentials", "Get credentials"),
 		},
+		"pubsub": {
+			gcpActionCapability(session, profile, "publish", "Publish message"),
+		},
 	}
 }
 

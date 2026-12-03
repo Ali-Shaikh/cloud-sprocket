@@ -256,6 +256,13 @@ type GcpFunctionsInventory interface {
 	CallFunction(ctx context.Context, profile models.ProfileSummary, name string, region string, generation string, data string) (models.GcpCloudFunctionInvokeResult, error)
 }
 
+// GcpPubsubInventory lists and publishes through the gcloud CLI adapter.
+type GcpPubsubInventory interface {
+	ListPubsubTopics(context.Context, models.ProfileSummary) ([]models.GcpPubsubTopic, error)
+	ListPubsubSubscriptions(context.Context, models.ProfileSummary) ([]models.GcpPubsubSubscription, error)
+	PublishPubsubMessage(context.Context, models.ProfileSummary, string, string) (models.GcpPubsubPublishResult, error)
+}
+
 // GcpGkeInventory lists GKE clusters and node pools via the gcloud CLI adapter.
 type GcpGkeInventory interface {
 	ListClusters(ctx context.Context, profile models.ProfileSummary) ([]models.GcpGkeCluster, error)

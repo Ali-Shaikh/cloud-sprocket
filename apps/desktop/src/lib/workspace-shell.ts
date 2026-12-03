@@ -270,6 +270,12 @@ export function navItemForTab(tab: WorkspaceTab, workspace: WorkspaceSnapshot): 
         iconUrl: gcpIconUrl,
         count: (workspace.gcpGkeClusters ?? []).length,
       };
+    case "gcp-pubsub":
+      return {
+        ...base,
+        iconUrl: gcpIconUrl,
+        count: (workspace.gcpPubsubTopics ?? []).length + (workspace.gcpPubsubSubscriptions ?? []).length,
+      };
     case "debug":
       return { ...base, icon: Bug };
     case "developer-tools":

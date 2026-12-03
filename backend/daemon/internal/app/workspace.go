@@ -41,11 +41,11 @@ type workspaceSnapshotOptions struct {
 	// awsDeferredInventory loads only S3 buckets and EC2 regions on workspace.get.
 	// Other AWS services load on demand via aws.inventory.get per tab scope.
 	awsDeferredInventory bool
-	// gcpDeferredInventory skips the four gcloud lists on workspace.get.
+	// gcpDeferredInventory skips GCP service lists on workspace.get.
 	// Tabs load one scope via gcp.inventory.get. Selection and write handlers
 	// keep the full enrichGcpWorkspace path.
 	gcpDeferredInventory bool
-	// gcpScope limits GCP enrichment to one inventory scope (gcs, gce, gcf, gke).
+	// gcpScope limits GCP enrichment to one registered inventory scope.
 	gcpScope string
 }
 

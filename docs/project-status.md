@@ -1,11 +1,11 @@
 # CloudSprocket project status
 
-**Last updated:** 2 December 2026
+**Last updated:** 3 December 2026
 
 **Latest release:** [v0.9.25](https://github.com/Ali-Shaikh/cloud-sprocket/releases/tag/v0.9.25)
 **Recent releases:** v0.9.25 (Tauri dependency security updates), v0.9.24 (Google Cloud operator actions and dependency security updates), v0.9.23 (Go and desktop security updates), v0.9.22 (S3 list errors and unloaded Azure cards)
 
-**Post-v0.9.25 on `dev` (not yet released):** None.
+**Post-v0.9.25 on `dev` (not yet released):** Pub/Sub topic/subscription inventory and confirmed, write-gated text publishing.
 
 CloudSprocket is a local-first desktop cloud workbench: React + TypeScript + Tauri v2 + Go sidecar. The PySide6 legacy app was removed in PR #67. The Tauri rewrite is the active product. The app is labelled **Developer Preview** (not production-ready).
 
@@ -65,7 +65,7 @@ Recent highlights: WAF workbench, Log Analytics, PostgreSQL Flexible Server star
 
 ### GCP (live via gcloud CLI)
 
-Four live service tabs (no longer Soon-only):
+Five live service tabs:
 
 | Service | Operations |
 |---------|------------|
@@ -73,6 +73,7 @@ Four live service tabs (no longer Soon-only):
 | Compute Engine | List VMs, start, stop and hard reset |
 | Cloud Functions | List (1st and 2nd gen), select, invoke and delete |
 | GKE | List clusters and node pools, get credentials and update kubeconfig |
+| Pub/Sub | List topics and subscriptions, publish UTF-8 text after confirmation |
 
 Write mutations gated by per-session `gcpWriteModeEnabled`. Profile discovery and overview remain available.
 
@@ -107,7 +108,7 @@ F-028 desktop providers and F-029 daemon domain extraction for the planned phase
 | Cosmos SQL query panel (Step 6 remainder) | Done in v0.9.15 |
 | Broader AWS write ops on inventory-only tabs (API GW, CFN, etc.) | Low priority; inventory-first by design |
 | Service enablement Phase 4 onboarding wizard | v0.9.x polish |
-| Deeper GCP workspace (Pub/Sub, Secret Manager, Cloud Logging, Cloud SQL, IAM; SDK path undecided) | Next service slices; v0.10 scope decision |
+| Deeper GCP workspace (Secret Manager, Cloud Logging, Cloud SQL, IAM; SDK path undecided) | Next service slices; v0.10 scope decision |
 | Legacy AWS: Who Am I, SSO login/logout UI, open-config folder | Breadth vs polish |
 | Performance Phase 4 (partial snapshots, push events) | v0.10 stabilisation |
 | Upstream Rust advisory warnings | Four maintenance trackers: #435, #436, #437, #444; require upstream fixes or dependency migrations |

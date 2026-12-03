@@ -8,10 +8,12 @@ import { overviewNavigateToParams, resolveOverviewProvider } from "@/lib/navigat
 import { formatBackendError, normaliseWorkspaceSnapshot } from "@/lib/workspace-snapshot";
 import { toActivityEntries } from "@/lib/workspace-shell";
 import { useGcpComputeLifecycle } from "@/hooks/use-gcp-compute-lifecycle";
+import { useGcpPubsubPublish } from "@/hooks/use-gcp-pubsub-publish";
 import { useNavigateToResource } from "@/hooks/use-navigate-to-resource";
 import type {
   GcpCloudFunctionInvokeResult,
   GcpStorageSignUrlResult,
+  GcpPubsubPublishResult,
   WorkspaceSnapshot,
 } from "@/types/backend";
 import ConnectView from "@/views/ConnectView";
@@ -33,6 +35,7 @@ import {
   GcpComputeView,
   GcpFunctionsView,
   GcpGkeView,
+  GcpPubsubView,
 } from "@/views/workspace/lazy-views";
 import SettingsView from "@/views/SettingsView";
 import { AwsWorkspaceTabs, AWS_TAB_IDS } from "./aws-workspace-tabs";
@@ -50,6 +53,7 @@ export function WorkspaceTabRouter(props: WorkspaceTabRouterProps): ReactNode {
   const [gcpSignedUrlResult, setGcpSignedUrlResult] = useState<GcpStorageSignUrlResult | undefined>();
   const [gcpSignedUrlStatus, setGcpSignedUrlStatus] = useState("");
   const { pendingProfiles, runLifecycle } = useGcpComputeLifecycle();
+  const { pendingProfiles: pubsubPendingProfiles, runPublish } = useGcpPubsubPublish();
   const {
     activeWorkspaceTabId,
     setActiveWorkspaceTabId,
@@ -406,6 +410,28 @@ export function WorkspaceTabRouter(props: WorkspaceTabRouterProps): ReactNode {
         }
       />
     );
+  }
+
+  if (session.isLocked && activeWorkspaceTabId === "gcp-pubsub") {
+    const profileId = activeWorkspace.profile?.profileId ?? "";
+    const projectId = activeWorkspace.profile?.attributes.find((field) => field.label.toLowerCase() === "project")?.value ?? "";
+    return <GcpPubsubView
+      key={`${profileId}|${projectId}`}
+      workspace={activeWorkspace}
+      inventoryLoading={props.gcpInventoryLoading}
+      publishing={pubsubPendingProfiles.has(profileId)}
+      onRefresh={() => { void refreshDiscovery(); }}
+      onPublish={(topic, message) => runPublish(profileId, async () => {
+        try {
+          const response = await backendRequest<{ result: GcpPubsubPublishResult }>("gcp.pubsub.publish", { profileId, projectId, topic, message });
+          notify("success", `Published message ${response.result.messageId} to ${topic}`);
+          return response.result;
+        } catch (error: unknown) {
+          notify("error", "Pub/Sub publish", formatBackendError(error));
+          throw error instanceof Error ? error : new Error(String(error));
+        }
+      })}
+    />;
   }
 
   if (session.isLocked && activeWorkspaceTabId === "gcp-gke") {
