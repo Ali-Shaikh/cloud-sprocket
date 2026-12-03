@@ -184,7 +184,8 @@ describe("OverviewView", () => {
     );
 
     expect(screen.getByText("Cloud Storage")).toBeInTheDocument();
-    expect(screen.getAllByText("Open to load").length).toBe(4);
+    expect(screen.getByText("Pub/Sub resources")).toBeInTheDocument();
+    expect(screen.getAllByText("Open to load").length).toBe(5);
   });
 
   it("shows a Google Cloud list failure on the overview card", () => {
@@ -205,7 +206,7 @@ describe("OverviewView", () => {
     );
 
     expect(screen.getByText("List failed")).toBeInTheDocument();
-    expect(screen.getAllByText("Open to load").length).toBe(3);
+    expect(screen.getAllByText("Open to load").length).toBe(4);
   });
 
   it("hides a Google Cloud card when that service is turned off", () => {

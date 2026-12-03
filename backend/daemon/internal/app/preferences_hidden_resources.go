@@ -157,6 +157,9 @@ func (s *Service) probeGcpCatalogueEntry(
 	case "gcp-gke":
 		s.enrichGcpGkeInventory(workspace, session, nil)
 		return countCatalogueResources(workspace, entry.ProviderID, entry.ServiceID)
+	case "gcp-pubsub":
+		s.enrichGcpPubsubInventory(workspace, session, nil)
+		return countCatalogueResources(workspace, entry.ProviderID, entry.ServiceID)
 	default:
 		return 0, false
 	}
@@ -362,6 +365,11 @@ func countCatalogueResources(
 			return len(workspace.GcpFunctions), true
 		case "gcp-gke":
 			return len(workspace.GcpGkeClusters), true
+		case "gcp-pubsub":
+			if workspace.GcpInventory["pubsub"].EmptyReason == models.InventoryEmptyError {
+				return 0, false
+			}
+			return len(workspace.GcpPubsubTopics) + len(workspace.GcpPubsubSubscriptions), true
 		}
 	}
 	return 0, false

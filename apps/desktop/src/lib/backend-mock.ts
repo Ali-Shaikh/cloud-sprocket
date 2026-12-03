@@ -360,6 +360,11 @@ const mockGcpWorkspaceTabs: WorkspaceTab[] = [
     domain: "compute",
   },
   {
+    tabId: "gcp-pubsub", label: "Pub/Sub", summary: "Topics and subscriptions via gcloud.",
+    detail: "Lists Pub/Sub topics and subscriptions for the open project. Publishing a text message needs write mode and confirmation.",
+    category: "service", domain: "integration",
+  },
+  {
     tabId: "actions",
     label: "Activity",
     summary: "Recent job, log, and refresh history.",
@@ -641,6 +646,10 @@ const mockGcpGkeClusters: GcpGkeCluster[] = [
     endpoint: "203.0.113.21",
   },
 ];
+
+const mockGcpPubsubTopics = [{ name: "projects/platform-project/topics/platform-events", shortName: "platform-events", state: "ACTIVE" }];
+const mockGcpPubsubSubscriptions = [{ name: "projects/platform-project/subscriptions/platform-worker", shortName: "platform-worker", topic: mockGcpPubsubTopics[0].name, deliveryType: "Pull", state: "ACTIVE", ackDeadlineSeconds: 10 }];
+let mockPubsubMessageSequence = 0;
 
 const mockWorkspaceSNSTopics = [
   {
@@ -1593,6 +1602,7 @@ function buildMockActionCapabilities(
         mockWriteModeCapability("delete", "Delete function", writesEnabled),
       ],
       gke: [mockWriteModeCapability("getCredentials", "Get credentials", writesEnabled)],
+      pubsub: [mockWriteModeCapability("publish", "Publish message", writesEnabled)],
     };
   }
   if (providerId === "aws") {
@@ -1720,6 +1730,12 @@ const mockServiceCatalogue: ServiceCatalogEntry[] = [
     inventoryScope: "gke",
     enabled: true,
   },
+  {
+    providerId: "gcp", serviceId: "gcp-pubsub", label: "Pub/Sub",
+    summary: "Topics and subscriptions via gcloud.",
+    detail: "Lists Pub/Sub topics and subscriptions for the open project. Publishing a text message needs write mode and confirmation.",
+    category: "service", domain: "integration", inventoryScope: "pubsub", enabled: true,
+  },
 ];
 
 function mockPreferencesState(): ServicePreferences {
@@ -1796,6 +1812,8 @@ function countMockCatalogueResources(
         return (workspace.gcpFunctions ?? []).length;
       case "gcp-gke":
         return (workspace.gcpGkeClusters ?? []).length;
+      case "gcp-pubsub":
+        return (workspace.gcpPubsubTopics ?? []).length + (workspace.gcpPubsubSubscriptions ?? []).length;
       default:
         return 0;
     }
@@ -2129,6 +2147,10 @@ function buildMockWorkspace(): WorkspaceSnapshot {
       ? `Loaded ${mockGcpGkeClusters.length} GKE cluster(s) via gcloud.`
       : undefined,
     gcpGkeClusters: isGcpWorkspace ? mockGcpGkeClusters : [],
+    gcpPubsubTopics: isGcpWorkspace ? mockGcpPubsubTopics : [],
+    gcpPubsubSubscriptions: isGcpWorkspace ? mockGcpPubsubSubscriptions : [],
+    gcpPubsubTopicsStatusMessage: isGcpWorkspace ? "Loaded 1 Pub/Sub topics." : undefined,
+    gcpPubsubSubscriptionsStatusMessage: isGcpWorkspace ? "Loaded 1 Pub/Sub subscriptions." : undefined,
     selectedGcpGkeCluster: isGcpWorkspace ? mockState.session.selectedGcpGkeCluster : undefined,
     selectedGcpGkeClusterLocation: isGcpWorkspace
       ? mockState.session.selectedGcpGkeClusterLocation
@@ -5580,12 +5602,27 @@ function registerMockHandlers(): Map<string, MockRpcHandler> {
     return Promise.resolve(buildMockGcpInventory(scope));
   };
   register("gcp.inventory.get", handle_gcp_inventory_get);
+  register("gcp.pubsub.publish", async (params) => {
+    const workspace = buildMockWorkspace();
+    if (!mockState.session.isLocked || mockState.session.currentProviderId !== "gcp") throw new Error("Open a locked GCP workspace before publishing.");
+    if (!isServiceEnabled(mockPreferencesState(), "gcp", "gcp-pubsub")) throw new Error("Pub/Sub is disabled in settings.");
+    const project = workspace.profile?.attributes.find((field) => field.label.toLowerCase() === "project")?.value;
+    if (params.profileId !== workspace.profile?.profileId || !project || params.projectId !== project) throw new Error("The GCP profile or project changed; select the topic again.");
+    if (!workspace.gcpWritesEnabled) throw new Error("Turn on write mode from the top bar to run mutating actions.");
+    const topic = mockGcpPubsubTopics.find((entry) => entry.name === params.topic);
+    if (!topic) throw new Error("The Pub/Sub topic is no longer in this project's inventory.");
+    const message = String(params.message ?? "");
+    if (!message.trim() || new TextEncoder().encode(message).length > 65536) throw new Error("A UTF-8 message between 1 byte and 64 KiB is required.");
+    appendLog("success", `Browser preview simulated Pub/Sub publish to ${topic.name}.`);
+    return { result: { topic: topic.name, messageId: `preview-${++mockPubsubMessageSequence}` } };
+  });
 
   return handlers;
 }
 
 function buildMockGcpInventory(scope: string): WorkspaceSnapshot {
   const workspace = buildMockWorkspace();
+  if (scope === "pubsub" && (!mockState.session.isLocked || mockState.session.currentProviderId !== "gcp" || !isServiceEnabled(mockPreferencesState(), "gcp", "gcp-pubsub"))) throw new Error("Open a GCP workspace with Pub/Sub enabled before loading inventory.");
   const cleared: Partial<WorkspaceSnapshot> = {
     selectedGcpStorageBucket: undefined,
     gcpStoragePrefixFilter: undefined,
@@ -5605,6 +5642,10 @@ function buildMockGcpInventory(scope: string): WorkspaceSnapshot {
     gcpGkeStatusMessage: undefined,
     gcpGkeClusters: [],
     gcpGkeNodePools: [],
+    gcpPubsubTopics: [],
+    gcpPubsubSubscriptions: [],
+    gcpPubsubTopicsStatusMessage: undefined,
+    gcpPubsubSubscriptionsStatusMessage: undefined,
     gcpInventory: { [scope]: { loaded: true } },
   };
   switch (scope) {
@@ -5645,6 +5686,14 @@ function buildMockGcpInventory(scope: string): WorkspaceSnapshot {
         gcpGkeStatusMessage: workspace.gcpGkeStatusMessage,
         gcpGkeClusters: workspace.gcpGkeClusters,
         gcpGkeNodePools: workspace.gcpGkeNodePools,
+      };
+    case "pubsub":
+      return {
+        ...workspace, ...cleared,
+        gcpPubsubTopics: workspace.gcpPubsubTopics,
+        gcpPubsubSubscriptions: workspace.gcpPubsubSubscriptions,
+        gcpPubsubTopicsStatusMessage: workspace.gcpPubsubTopicsStatusMessage,
+        gcpPubsubSubscriptionsStatusMessage: workspace.gcpPubsubSubscriptionsStatusMessage,
       };
     default:
       throw new Error(`unknown GCP inventory scope ${scope}`);

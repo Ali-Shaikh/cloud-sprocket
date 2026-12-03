@@ -1661,11 +1661,15 @@ type WorkspaceSnapshot struct {
 	GcpFunctionsStatusMessage string             `json:"gcpFunctionsStatusMessage,omitempty"`
 	GcpFunctions              []GcpCloudFunction `json:"gcpFunctions"`
 	// GCP GKE inventory (foundation slice).
-	SelectedGcpGkeCluster         string           `json:"selectedGcpGkeCluster,omitempty"`
-	SelectedGcpGkeClusterLocation string           `json:"selectedGcpGkeClusterLocation,omitempty"`
-	GcpGkeStatusMessage           string           `json:"gcpGkeStatusMessage,omitempty"`
-	GcpGkeClusters                []GcpGkeCluster  `json:"gcpGkeClusters"`
-	GcpGkeNodePools               []GcpGkeNodePool `json:"gcpGkeNodePools"`
+	SelectedGcpGkeCluster               string                  `json:"selectedGcpGkeCluster,omitempty"`
+	SelectedGcpGkeClusterLocation       string                  `json:"selectedGcpGkeClusterLocation,omitempty"`
+	GcpGkeStatusMessage                 string                  `json:"gcpGkeStatusMessage,omitempty"`
+	GcpGkeClusters                      []GcpGkeCluster         `json:"gcpGkeClusters"`
+	GcpGkeNodePools                     []GcpGkeNodePool        `json:"gcpGkeNodePools"`
+	GcpPubsubTopics                     []GcpPubsubTopic        `json:"gcpPubsubTopics"`
+	GcpPubsubSubscriptions              []GcpPubsubSubscription `json:"gcpPubsubSubscriptions"`
+	GcpPubsubTopicsStatusMessage        string                  `json:"gcpPubsubTopicsStatusMessage,omitempty"`
+	GcpPubsubSubscriptionsStatusMessage string                  `json:"gcpPubsubSubscriptionsStatusMessage,omitempty"`
 }
 
 // GcpStorageBucket is a Cloud Storage bucket from gcloud inventory.

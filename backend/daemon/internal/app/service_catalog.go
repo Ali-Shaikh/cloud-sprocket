@@ -316,7 +316,7 @@ func gcpServiceCatalog() []serviceCatalogEntry {
 		{
 			ProviderID: "gcp", ServiceID: "gcp-overview", Label: "GCP",
 			Summary:  "Project context and readiness.",
-			Detail:   "Shows the open gcloud project. Open Cloud Storage, Compute Engine, Cloud Functions, or GKE to load that inventory.",
+			Detail:   "Shows the open gcloud project. Open Cloud Storage, Compute Engine, Cloud Functions, GKE, or Pub/Sub to load that inventory.",
 			Category: workspaceTabCategoryWorkspace,
 		},
 		{
@@ -346,6 +346,13 @@ func gcpServiceCatalog() []serviceCatalogEntry {
 			Detail:   "Lists GKE clusters and node pools for the open gcloud project. Getting credentials updates kubeconfig and needs write mode.",
 			Category: workspaceTabCategoryService, Domain: serviceDomainCompute,
 			InventoryScope: "gke",
+		},
+		{
+			ProviderID: "gcp", ServiceID: "gcp-pubsub", Label: "Pub/Sub",
+			Summary:  "Topics and subscriptions via gcloud.",
+			Detail:   "Lists Pub/Sub topics and subscriptions for the open project. Publishing a text message needs write mode and confirmation.",
+			Category: workspaceTabCategoryService, Domain: serviceDomainIntegration,
+			InventoryScope: "pubsub",
 		},
 	}
 }

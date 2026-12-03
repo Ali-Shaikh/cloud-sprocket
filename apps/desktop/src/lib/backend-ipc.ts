@@ -250,7 +250,10 @@ export async function backendRequest<T>(
     timestamp: new Date().toISOString(),
     type: "request",
     method,
-    payload: { requestId, params },
+    payload: {
+      requestId,
+      params: method === "gcp.pubsub.publish" ? { ...params, message: "[redacted]" } : params,
+    },
   });
 
   // Build-time gate: when __ENABLE_BROWSER_MOCK__ is false (Tauri builds),

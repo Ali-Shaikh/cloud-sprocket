@@ -21,6 +21,20 @@ async function lockGcpWorkspace(): Promise<SessionSnapshot> {
 }
 
 describe("backend mock GCP multi-cloud smoke", () => {
+  it("loads only Pub/Sub and gates publishing by the pinned project and write mode", async () => {
+    await lockGcpWorkspace();
+    const inventory = await backendRequest<WorkspaceSnapshot>("gcp.inventory.get", { scope: "pubsub" });
+    expect(inventory.gcpPubsubTopics?.length).toBeGreaterThan(0);
+    expect(inventory.gcpStorageBuckets).toEqual([]);
+    expect(inventory.gcpInventory).toEqual({ pubsub: { loaded: true } });
+    const request = { profileId: "default", projectId: "platform-project", topic: inventory.gcpPubsubTopics![0].name, message: "hello" };
+    await expect(backendRequest("gcp.pubsub.publish", request)).rejects.toThrow(/write mode/i);
+    await backendRequest("session.setWriteMode", { enabled: true });
+    await expect(backendRequest("gcp.pubsub.publish", { ...request, projectId: "another-project" })).rejects.toThrow(/project changed/i);
+    await expect(backendRequest("gcp.pubsub.publish", { ...request, topic: "projects/another-project/topics/events" })).rejects.toThrow(/no longer/i);
+    const published = await backendRequest<{ result: { messageId: string } }>("gcp.pubsub.publish", request);
+    expect(published.result.messageId).toMatch(/^preview-/);
+  });
   beforeEach(async () => {
     // Reset to unlocked AWS baseline so each test starts clean.
     try {
@@ -41,6 +55,7 @@ describe("backend mock GCP multi-cloud smoke", () => {
       "gcp-compute",
       "gcp-functions",
       "gcp-gke",
+      "gcp-pubsub",
     ];
     for (const tabId of liveServiceIds) {
       const tab = session.workspaceTabs.find((entry: WorkspaceTab) => entry.tabId === tabId);

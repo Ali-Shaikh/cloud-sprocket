@@ -17,10 +17,11 @@ import (
 // validGcpInventoryScopes is the closed set accepted by gcp.inventory.get.
 // Keep in sync with gcpServiceCatalog InventoryScope values.
 var validGcpInventoryScopes = map[string]struct{}{
-	"gcs": {},
-	"gce": {},
-	"gcf": {},
-	"gke": {},
+	"gcs":    {},
+	"gce":    {},
+	"gcf":    {},
+	"gke":    {},
+	"pubsub": {},
 }
 
 func normaliseGcpInventoryScope(scope string) string {
@@ -88,7 +89,7 @@ func markGcpInventory(
 }
 
 // enrichGcpInventoryScope loads one GCP service. Unknown scopes are ignored
-// so a bad flag cannot fall through to the full four-list enrich.
+// so a bad flag cannot fall through to full GCP enrichment.
 func (s *Service) enrichGcpInventoryScope(
 	workspace *models.WorkspaceSnapshot,
 	session models.SessionSnapshot,
@@ -103,12 +104,14 @@ func (s *Service) enrichGcpInventoryScope(
 		s.enrichGcpFunctionsInventory(workspace, session, nil)
 	case "gke":
 		s.enrichGcpGkeInventory(workspace, session, nil)
+	case "pubsub":
+		s.enrichGcpPubsubInventory(workspace, session, nil)
 	}
 }
 
 // handleGcpInventoryGet implements gcp.inventory.get. It returns a WorkspaceSnapshot
 // for one scope. Callers must merge that scope; replacing the workspace would
-// blank the other three GCP tabs.
+// blank the other GCP tabs.
 func (s *Service) handleGcpInventoryGet(ctx context.Context, params json.RawMessage, _ Notifier) (any, error) {
 	var request struct {
 		Scope string `json:"scope"`

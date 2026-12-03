@@ -3,13 +3,14 @@
 
 import type { WorkspaceSnapshot } from "@/types/backend";
 
-export type GcpInventoryScope = "gcs" | "gce" | "gcf" | "gke";
+export type GcpInventoryScope = "gcs" | "gce" | "gcf" | "gke" | "pubsub";
 
 const TAB_SCOPE_MAP: Record<string, GcpInventoryScope | undefined> = {
   "gcp-storage": "gcs",
   "gcp-compute": "gce",
   "gcp-functions": "gcf",
   "gcp-gke": "gke",
+  "gcp-pubsub": "pubsub",
 };
 
 const LOADING_LABELS: Record<GcpInventoryScope, string> = {
@@ -17,6 +18,7 @@ const LOADING_LABELS: Record<GcpInventoryScope, string> = {
   gce: "Loading Compute Engine instances...",
   gcf: "Loading Cloud Functions...",
   gke: "Loading GKE clusters...",
+  pubsub: "Loading Pub/Sub topics and subscriptions...",
 };
 
 export function gcpInventoryScopeForTab(tabId: string): GcpInventoryScope | undefined {
@@ -56,6 +58,8 @@ function gcpInventoryLoadedFallback(
       return (workspace.gcpFunctions?.length ?? 0) > 0;
     case "gke":
       return (workspace.gcpGkeClusters?.length ?? 0) > 0;
+    case "pubsub":
+      return (workspace.gcpPubsubTopics?.length ?? 0) + (workspace.gcpPubsubSubscriptions?.length ?? 0) > 0;
     default:
       return false;
   }
@@ -141,6 +145,10 @@ export function markGcpInventoryFetchError(
       break;
     case "gke":
       next.gcpGkeStatusMessage = status;
+      break;
+    case "pubsub":
+      next.gcpPubsubTopicsStatusMessage = status;
+      next.gcpPubsubSubscriptionsStatusMessage = status;
       break;
     default:
       break;
