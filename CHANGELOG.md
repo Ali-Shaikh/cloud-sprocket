@@ -9,6 +9,8 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+## [0.9.27] - 2026-12-06
+
 ### Added
 
 - Secret Manager lists global secret metadata, replication locations and version states for the open Google Cloud project. Version metadata loads when a secret is selected; secret payloads are not retrieved.
@@ -1574,7 +1576,8 @@ Initial public release.
 - Lockable workspace flow and session landing page
 - Automated Windows and macOS CI builds
 
-[Unreleased]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.26...HEAD
+[Unreleased]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.27...HEAD
+[0.9.27]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.26...v0.9.27
 [0.9.26]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.25...v0.9.26
 [0.9.25]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.24...v0.9.25
 [0.9.24]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.23...v0.9.24
