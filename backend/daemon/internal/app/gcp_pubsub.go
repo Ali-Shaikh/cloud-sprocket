@@ -15,42 +15,6 @@ import (
 	"cloudsprocket/backend/daemon/internal/models"
 )
 
-func gcpProfileProject(profile models.ProfileSummary) string {
-	for _, field := range profile.Attributes {
-		if strings.EqualFold(field.Label, "Project") {
-			return strings.TrimSpace(field.Value)
-		}
-	}
-	return ""
-}
-
-func gcpPubsubListResult[T any](s *Service, ctx context.Context, profile models.ProfileSummary, scope string, list func(context.Context, models.ProfileSummary) ([]T, error)) ([]T, error) {
-	key := profile.ProfileID + "|" + gcpProfileProject(profile)
-	if s.store != nil {
-		var cached []T
-		if _, ok, _ := s.loadCachedResource(ctx, scope, key, &cached); ok {
-			return cached, nil
-		}
-	}
-	items, err := list(ctx, profile)
-	if err == nil {
-		if items == nil {
-			items = []T{}
-		}
-		if s.store != nil {
-			_ = s.saveResourceCacheWithTTL(ctx, scope, key, items)
-		}
-		return items, nil
-	}
-	if s.store != nil {
-		var cached []T
-		if _, ok, cacheErr := s.store.LoadResourceCache(ctx, scope, key, &cached); cacheErr == nil && ok {
-			return cached, err
-		}
-	}
-	return []T{}, err
-}
-
 func pubsubListStatus(resource string, count int, err error) string {
 	if err != nil {
 		if count > 0 {
@@ -71,8 +35,8 @@ func (s *Service) enrichGcpPubsubInventory(workspace *models.WorkspaceSnapshot, 
 	ctx, cancel := s.withAzureTimeout(context.Background())
 	defer cancel()
 	profile := *workspace.Profile
-	topics, topicsErr := gcpPubsubListResult(s, ctx, profile, "gcp.pubsub.topics", s.gcpPubsub.ListPubsubTopics)
-	subscriptions, subscriptionsErr := gcpPubsubListResult(s, ctx, profile, "gcp.pubsub.subscriptions", s.gcpPubsub.ListPubsubSubscriptions)
+	topics, topicsErr := gcpProjectListResult(s, ctx, profile, "gcp.pubsub.topics", s.gcpPubsub.ListPubsubTopics)
+	subscriptions, subscriptionsErr := gcpProjectListResult(s, ctx, profile, "gcp.pubsub.subscriptions", s.gcpPubsub.ListPubsubSubscriptions)
 	lockWorkspace(mu, func() {
 		workspace.GcpPubsubTopics = topics
 		workspace.GcpPubsubSubscriptions = subscriptions

@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"os/exec"
+	"regexp"
 	"strings"
 	"sync"
 
@@ -15,6 +16,8 @@ import (
 	"cloudsprocket/backend/daemon/internal/models"
 	"cloudsprocket/backend/daemon/internal/sysproc"
 )
+
+var gcpCLIProjectID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$`)
 
 // CLIExecutor shells out to gcloud. Tests inject fakes.
 type CLIExecutor interface {

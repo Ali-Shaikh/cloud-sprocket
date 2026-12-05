@@ -3,7 +3,7 @@
 
 import type { WorkspaceSnapshot } from "@/types/backend";
 
-export type GcpInventoryScope = "gcs" | "gce" | "gcf" | "gke" | "pubsub";
+export type GcpInventoryScope = "gcs" | "gce" | "gcf" | "gke" | "pubsub" | "secrets";
 
 const TAB_SCOPE_MAP: Record<string, GcpInventoryScope | undefined> = {
   "gcp-storage": "gcs",
@@ -11,6 +11,7 @@ const TAB_SCOPE_MAP: Record<string, GcpInventoryScope | undefined> = {
   "gcp-functions": "gcf",
   "gcp-gke": "gke",
   "gcp-pubsub": "pubsub",
+  "gcp-secret-manager": "secrets",
 };
 
 const LOADING_LABELS: Record<GcpInventoryScope, string> = {
@@ -18,6 +19,7 @@ const LOADING_LABELS: Record<GcpInventoryScope, string> = {
   gce: "Loading Compute Engine instances...",
   gcf: "Loading Cloud Functions...",
   gke: "Loading GKE clusters...",
+  secrets: "Loading global secret metadata...",
   pubsub: "Loading Pub/Sub topics and subscriptions...",
 };
 
@@ -58,6 +60,8 @@ function gcpInventoryLoadedFallback(
       return (workspace.gcpFunctions?.length ?? 0) > 0;
     case "gke":
       return (workspace.gcpGkeClusters?.length ?? 0) > 0;
+    case "secrets":
+      return (workspace.gcpSecrets?.length ?? 0) > 0;
     case "pubsub":
       return (workspace.gcpPubsubTopics?.length ?? 0) + (workspace.gcpPubsubSubscriptions?.length ?? 0) > 0;
     default:
@@ -145,6 +149,9 @@ export function markGcpInventoryFetchError(
       break;
     case "gke":
       next.gcpGkeStatusMessage = status;
+      break;
+    case "secrets":
+      next.gcpSecretsStatusMessage = status;
       break;
     case "pubsub":
       next.gcpPubsubTopicsStatusMessage = status;

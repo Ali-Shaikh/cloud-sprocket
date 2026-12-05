@@ -20,17 +20,16 @@ import (
 const maxPubsubMessageBytes = 64 * 1024
 
 var pubsubResourceID = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9._~+%-]{2,254}$`)
-var pubsubProjectID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$`)
 
 func validPubsubResource(name, kind string) bool {
 	parts := strings.Split(name, "/")
 	return len(parts) == 4 && parts[0] == "projects" &&
-		pubsubProjectID.MatchString(parts[1]) && parts[2] == kind && pubsubResourceID.MatchString(parts[3])
+		gcpCLIProjectID.MatchString(parts[1]) && parts[2] == kind && pubsubResourceID.MatchString(parts[3])
 }
 
 func (i *Inventory) pubsubList(ctx context.Context, profile models.ProfileSummary, resource string, into any) error {
 	project := projectFromProfile(profile)
-	if !pubsubProjectID.MatchString(project) {
+	if !gcpCLIProjectID.MatchString(project) {
 		return errors.New("a valid GCP project is required for Pub/Sub inventory")
 	}
 	payload, err := i.run(ctx, profile, "pubsub", resource, "list", "--project="+project, "--format=json")
@@ -107,7 +106,7 @@ func (i *Inventory) ListPubsubSubscriptions(ctx context.Context, profile models.
 func (i *Inventory) PublishPubsubMessage(ctx context.Context, profile models.ProfileSummary, topic, message string) (models.GcpPubsubPublishResult, error) {
 	var result models.GcpPubsubPublishResult
 	project := projectFromProfile(profile)
-	if !pubsubProjectID.MatchString(project) || !validPubsubResource(topic, "topics") {
+	if !gcpCLIProjectID.MatchString(project) || !validPubsubResource(topic, "topics") {
 		return result, errors.New("a GCP project and fully qualified Pub/Sub topic are required")
 	}
 	if strings.TrimSpace(message) == "" || !utf8.ValidString(message) || len(message) > maxPubsubMessageBytes {

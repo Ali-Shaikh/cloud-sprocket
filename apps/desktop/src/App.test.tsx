@@ -264,6 +264,14 @@ vi.mock("./lib/backend", () => ({
         };
       case "gcp.inventory.get": {
         const scope = String(params?.scope ?? "");
+        if (scope === "secrets") {
+          return {
+            ...workspaceFixture,
+            gcpSecrets: [{ name: "projects/platform-prod/secrets/config", shortName: "config", replication: "Automatic", locations: [] }],
+            gcpInventory: { secrets: { loaded: true } },
+            gcpStorageBuckets: [], gcpComputeInstances: [], gcpFunctions: [], gcpGkeClusters: [], gcpPubsubTopics: [], gcpPubsubSubscriptions: [],
+          };
+        }
         if (scope === "pubsub") {
           return {
             ...workspaceFixture,
@@ -2808,6 +2816,7 @@ describe("App", () => {
           detail: "Compute panel",
         },
         { tabId: "gcp-pubsub", label: "Pub/Sub", summary: "Topics", detail: "Pub/Sub panel" },
+        { tabId: "gcp-secret-manager", label: "Secret Manager", summary: "Metadata", detail: "Global secret metadata" },
       ],
     };
     workspaceFixture = {
@@ -2869,6 +2878,12 @@ describe("App", () => {
     await act(async () => { fireEvent.click(gcpNav.getByRole("button", { name: /Cloud Storage/ })); });
     expect(await screen.findByText("platform-artifacts")).toBeInTheDocument();
     expect(vi.mocked(backendRequest).mock.calls.filter(([method, params]) => method === "gcp.inventory.get" && params?.scope === "pubsub")).toHaveLength(1);
+    await act(async () => { fireEvent.click(gcpNav.getByRole("button", { name: /Secret Manager/ })); });
+    expect(await screen.findByRole("heading", { name: "Secret Manager" })).toBeInTheDocument();
+    expect(await screen.findByText("config")).toBeInTheDocument();
+    await act(async () => { fireEvent.click(gcpNav.getByRole("button", { name: /Cloud Storage/ })); });
+    expect(await screen.findByText("platform-artifacts")).toBeInTheDocument();
+    expect(vi.mocked(backendRequest).mock.calls.filter(([method, params]) => method === "gcp.inventory.get" && params?.scope === "secrets")).toHaveLength(1);
   }, 15000);
 
   it("refetches an open GCP tab after Refresh Discovery clears loaded rows", async () => {

@@ -270,6 +270,8 @@ export function navItemForTab(tab: WorkspaceTab, workspace: WorkspaceSnapshot): 
         iconUrl: gcpIconUrl,
         count: (workspace.gcpGkeClusters ?? []).length,
       };
+    case "gcp-secret-manager":
+      return { ...base, iconUrl: gcpIconUrl, count: (workspace.gcpSecrets ?? []).length };
     case "gcp-pubsub":
       return {
         ...base,

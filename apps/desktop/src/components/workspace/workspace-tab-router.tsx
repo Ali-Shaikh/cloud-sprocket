@@ -14,6 +14,7 @@ import type {
   GcpCloudFunctionInvokeResult,
   GcpStorageSignUrlResult,
   GcpPubsubPublishResult,
+  GcpSecretVersionsResult,
   WorkspaceSnapshot,
 } from "@/types/backend";
 import ConnectView from "@/views/ConnectView";
@@ -36,6 +37,7 @@ import {
   GcpFunctionsView,
   GcpGkeView,
   GcpPubsubView,
+  GcpSecretsView,
 } from "@/views/workspace/lazy-views";
 import SettingsView from "@/views/SettingsView";
 import { AwsWorkspaceTabs, AWS_TAB_IDS } from "./aws-workspace-tabs";
@@ -410,6 +412,18 @@ export function WorkspaceTabRouter(props: WorkspaceTabRouterProps): ReactNode {
         }
       />
     );
+  }
+
+  if (session.isLocked && activeWorkspaceTabId === "gcp-secret-manager") {
+    const profileId = activeWorkspace.profile?.profileId ?? "";
+    const projectId = activeWorkspace.profile?.attributes.find((field) => field.label.toLowerCase() === "project")?.value ?? "";
+    return <GcpSecretsView
+      key={JSON.stringify([profileId, projectId])}
+      workspace={activeWorkspace}
+      inventoryLoading={props.gcpInventoryLoading}
+      onRefresh={() => { void refreshDiscovery(); }}
+      onListVersions={(secretName) => backendRequest<GcpSecretVersionsResult>("gcp.secrets.listVersions", { profileId, projectId, secretName })}
+    />;
   }
 
   if (session.isLocked && activeWorkspaceTabId === "gcp-pubsub") {

@@ -9,6 +9,10 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+### Added
+
+- Secret Manager lists global secret metadata, replication locations and version states for the open Google Cloud project. Version metadata loads when a secret is selected; secret payloads are not retrieved.
+
 ## [0.9.26] - 2026-12-03
 
 ### Added

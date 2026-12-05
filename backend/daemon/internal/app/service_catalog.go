@@ -348,6 +348,13 @@ func gcpServiceCatalog() []serviceCatalogEntry {
 			InventoryScope: "gke",
 		},
 		{
+			ProviderID: "gcp", ServiceID: "gcp-secret-manager", Label: "Secret Manager",
+			Summary:  "Global secret and version metadata via gcloud.",
+			Detail:   "Browse global secrets, replication locations and version states. Secret payloads are not retrieved.",
+			Category: workspaceTabCategoryService, Domain: serviceDomainSecurity,
+			InventoryScope: "secrets",
+		},
+		{
 			ProviderID: "gcp", ServiceID: "gcp-pubsub", Label: "Pub/Sub",
 			Summary:  "Topics and subscriptions via gcloud.",
 			Detail:   "Lists Pub/Sub topics and subscriptions for the open project. Publishing a text message needs write mode and confirmation.",
