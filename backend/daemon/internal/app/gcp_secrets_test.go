@@ -150,3 +150,34 @@ func TestSecretsDeferredScopeAndProjectCacheIsolation(t *testing.T) {
 		t.Fatal("genuine empty list not marked")
 	}
 }
+
+func TestHiddenSecretProbeInspectsDisabledMetadataWithoutEnablingService(t *testing.T) {
+	service := gcpStorageTestService(t, &stubGcpStorageInventory{})
+	inv := &stubGcpSecrets{secrets: []models.GcpSecret{{Name: "projects/platform-prod/secrets/app"}}}
+	service.gcpSecrets = inv
+	lockGcpWorkspace(t, service)
+	ctx := context.Background()
+	if _, err := service.Handle(ctx, "preferences.update", []byte(`{"disabledProviders":[],"disabledServices":{"gcp":["gcp-secret-manager"]}}`), nil); err != nil {
+		t.Fatal(err)
+	}
+	inv.listCalls = 0
+	result, err := service.Handle(ctx, "preferences.hiddenResources.get", nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hits := result.(models.HiddenResourcesSnapshot).Hits
+	if len(hits) != 1 || hits[0].ServiceID != "gcp-secret-manager" || hits[0].ResourceCount != 1 || inv.listCalls != 1 || inv.versionCalls != 0 {
+		t.Fatalf("hidden probe: hits=%+v lists=%d versions=%d", hits, inv.listCalls, inv.versionCalls)
+	}
+	if service.isServiceEnabled("gcp", "gcp-secret-manager") {
+		t.Fatal("probe enabled normal inventory")
+	}
+	if _, err := service.Handle(ctx, "gcp.inventory.get", []byte(`{"scope":"secrets"}`), nil); err == nil {
+		t.Fatal("disabled inventory accepted after probe")
+	}
+	inv.listErr = errors.New("permission denied")
+	result, err = service.Handle(ctx, "preferences.hiddenResources.get", nil, nil)
+	if err != nil || len(result.(models.HiddenResourcesSnapshot).Hits) != 0 {
+		t.Fatal("failed metadata probe reported a resource count")
+	}
+}

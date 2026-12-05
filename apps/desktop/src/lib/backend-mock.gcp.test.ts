@@ -34,6 +34,8 @@ describe("backend mock GCP multi-cloud smoke", () => {
     await expect(backendRequest("gcp.secrets.listVersions", { ...request, projectId: "other" })).rejects.toThrow(/project changed/i);
     await expect(backendRequest("gcp.secrets.listVersions", { ...request, secretName: "projects/other/secrets/app" })).rejects.toThrow(/no longer/i);
     await backendRequest("preferences.update", { disabledProviders: [], disabledServices: { gcp: ["gcp-secret-manager"] } });
+    const hidden = await backendRequest<{ hits: { serviceId: string; resourceCount: number }[] }>("preferences.hiddenResources.get");
+    expect(hidden.hits).toContainEqual(expect.objectContaining({ serviceId: "gcp-secret-manager", resourceCount: 1 }));
     await expect(backendRequest("gcp.secrets.listVersions", request)).rejects.toThrow(/disabled/i);
     await backendRequest("preferences.update", { disabledProviders: [], disabledServices: {} });
   });

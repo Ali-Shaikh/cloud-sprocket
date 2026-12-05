@@ -418,7 +418,7 @@ export function WorkspaceTabRouter(props: WorkspaceTabRouterProps): ReactNode {
     const profileId = activeWorkspace.profile?.profileId ?? "";
     const projectId = activeWorkspace.profile?.attributes.find((field) => field.label.toLowerCase() === "project")?.value ?? "";
     return <GcpSecretsView
-      key={JSON.stringify([profileId, projectId])}
+      key={JSON.stringify([profileId, projectId, props.gcpInventoryRefreshToken ?? 0, props.gcpInventoryLoading ?? false])}
       workspace={activeWorkspace}
       inventoryLoading={props.gcpInventoryLoading}
       onRefresh={() => { void refreshDiscovery(); }}

@@ -71,7 +71,7 @@ func (s *Service) probeHiddenResources(
 			if ctx.Err() != nil {
 				return
 			}
-			count, found := s.probeCatalogueEntryResources(snapshot, session, catalogEntry)
+			count, found := s.probeCatalogueEntryResources(ctx, snapshot, session, catalogEntry)
 			if !found || count <= 0 {
 				return
 			}
@@ -112,6 +112,7 @@ func (s *Service) disabledCatalogueEntries(providerID string) []serviceCatalogEn
 }
 
 func (s *Service) probeCatalogueEntryResources(
+	ctx context.Context,
 	snapshot discovery.Snapshot,
 	session models.SessionSnapshot,
 	entry serviceCatalogEntry,
@@ -133,13 +134,14 @@ func (s *Service) probeCatalogueEntryResources(
 	case "azure":
 		return s.probeAzureCatalogueEntry(&workspace, session, entry)
 	case "gcp":
-		return s.probeGcpCatalogueEntry(&workspace, session, entry)
+		return s.probeGcpCatalogueEntry(ctx, &workspace, session, entry)
 	default:
 		return 0, false
 	}
 }
 
 func (s *Service) probeGcpCatalogueEntry(
+	ctx context.Context,
 	workspace *models.WorkspaceSnapshot,
 	session models.SessionSnapshot,
 	entry serviceCatalogEntry,
@@ -158,8 +160,13 @@ func (s *Service) probeGcpCatalogueEntry(
 		s.enrichGcpGkeInventory(workspace, session, nil)
 		return countCatalogueResources(workspace, entry.ProviderID, entry.ServiceID)
 	case "gcp-secret-manager":
-		s.enrichGcpSecretsInventory(workspace, session, nil)
-		return countCatalogueResources(workspace, entry.ProviderID, entry.ServiceID)
+		// Probes intentionally inspect disabled services, without enabling their
+		// normal inventory path or loading any version/payload data.
+		if s.gcpSecrets == nil || workspace.Profile == nil {
+			return 0, false
+		}
+		items, err := s.gcpSecrets.ListSecrets(ctx, *workspace.Profile)
+		return len(items), err == nil
 	case "gcp-pubsub":
 		s.enrichGcpPubsubInventory(workspace, session, nil)
 		return countCatalogueResources(workspace, entry.ProviderID, entry.ServiceID)
