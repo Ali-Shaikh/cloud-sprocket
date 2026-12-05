@@ -256,6 +256,12 @@ type GcpFunctionsInventory interface {
 	CallFunction(ctx context.Context, profile models.ProfileSummary, name string, region string, generation string, data string) (models.GcpCloudFunctionInvokeResult, error)
 }
 
+// GcpSecretsInventory reads global secret and version metadata without payload access.
+type GcpSecretsInventory interface {
+	ListSecrets(context.Context, models.ProfileSummary) ([]models.GcpSecret, error)
+	ListSecretVersions(context.Context, models.ProfileSummary, string) ([]models.GcpSecretVersion, error)
+}
+
 // GcpPubsubInventory lists and publishes through the gcloud CLI adapter.
 type GcpPubsubInventory interface {
 	ListPubsubTopics(context.Context, models.ProfileSummary) ([]models.GcpPubsubTopic, error)

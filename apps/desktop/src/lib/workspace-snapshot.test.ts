@@ -419,6 +419,16 @@ describe("formatBackendError", () => {
 });
 
 describe("mergeGcpInventoryScope", () => {
+  it("merges secret metadata without clearing loaded Pub/Sub and Storage", () => {
+    const current = normaliseWorkspaceSnapshot({ gcpStorageBuckets: [{ name: "keep" }], gcpPubsubTopics: [{ name: "projects/demo/topics/keep", shortName: "keep" }], gcpInventory: { gcs: { loaded: true }, pubsub: { loaded: true } } });
+    const incoming = normaliseWorkspaceSnapshot({ gcpSecrets: [{ name: "projects/demo/secrets/app", shortName: "app", replication: "Automatic", locations: [] }], gcpSecretsStatusMessage: "Showing cached metadata", gcpInventory: { secrets: { loaded: true, emptyReason: "error" } } });
+    const merged = mergeGcpInventoryScope(current, incoming, "secrets");
+    expect(merged.gcpSecrets?.[0].shortName).toBe("app");
+    expect(merged.gcpStorageBuckets).toEqual(current.gcpStorageBuckets);
+    expect(merged.gcpPubsubTopics).toEqual(current.gcpPubsubTopics);
+    expect(merged.gcpSecretsStatusMessage).toBe("Showing cached metadata");
+    expect(merged.gcpInventory).toEqual({ ...current.gcpInventory, secrets: { loaded: true, emptyReason: "error" } });
+  });
   it("merges Pub/Sub without clearing loaded Storage rows", () => {
     const current = normaliseWorkspaceSnapshot({ gcpStorageBuckets: [{ name: "keep-me" }], gcpInventory: { gcs: { loaded: true } } });
     const incoming = normaliseWorkspaceSnapshot({ gcpPubsubTopics: [{ name: "projects/demo/topics/events", shortName: "events" }], gcpPubsubSubscriptions: [], gcpPubsubSubscriptionsStatusMessage: "Could not list subscriptions", gcpInventory: { pubsub: { loaded: true, emptyReason: "error" } } });

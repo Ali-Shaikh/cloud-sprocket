@@ -50,6 +50,8 @@ export type WorkspaceTabRouterProps = {
   onEnableHiddenService: (hit: HiddenResourceHit) => Promise<void>;
   /** True while the active GCP tab is waiting for gcp.inventory.get. */
   gcpInventoryLoading?: boolean;
+  /** Changes after a completed discovery refresh. Invalidates local metadata selections. */
+  gcpInventoryRefreshToken?: number;
 };
 
 export type AwsWorkspaceTabsProps = WorkspaceTabRouterProps & {

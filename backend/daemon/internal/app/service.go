@@ -65,6 +65,7 @@ type Service struct {
 	gcpFunctions   GcpFunctionsInventory
 	gcpGke         GcpGkeInventory
 	gcpPubsub      GcpPubsubInventory
+	gcpSecrets     GcpSecretsInventory
 	// rt owns Docker probing, emulator lifecycle, and both runtime caches (F-029).
 	rt *appruntime.Service
 	// deploy owns recipe catalogue helpers, tofu install, deployment lifecycle,
@@ -128,6 +129,7 @@ type Deps struct {
 	GcpFunctions   GcpFunctionsInventory
 	GcpGke         GcpGkeInventory
 	GcpPubsub      GcpPubsubInventory
+	GcpSecrets     GcpSecretsInventory
 	Docker         DockerRuntime
 	LocalStack     LocalStackManager
 	AzureRuntime   AzureRuntimeManager
@@ -189,6 +191,7 @@ func NewFromDeps(deps Deps) *Service {
 		gcpFunctions:          deps.GcpFunctions,
 		gcpGke:                deps.GcpGke,
 		gcpPubsub:             deps.GcpPubsub,
+		gcpSecrets:            deps.GcpSecrets,
 		rt:                    rt,
 		cipher:                cipher,
 		initialisationErr:     cipherErr,

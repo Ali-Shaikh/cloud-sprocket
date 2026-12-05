@@ -89,7 +89,7 @@ Legend: **Browse** = inventory and detail views · **Write** = mutating actions 
 
 | Provider | Status |
 |----------|--------|
-| GCP | Live via gcloud CLI (Storage, Compute, Functions, GKE, Pub/Sub). Deeper IAM and SDK path is a v0.10 decision |
+| GCP | Live via gcloud CLI (Storage, Compute, Functions, GKE, Pub/Sub, global Secret Manager metadata). Deeper IAM and SDK path is a v0.10 decision |
 
 ## Repository layout
 

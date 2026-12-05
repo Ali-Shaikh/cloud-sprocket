@@ -329,6 +329,28 @@ export interface GcpGkeCluster {
   summary?: string;
 }
 
+export interface GcpSecret {
+  name: string;
+  shortName: string;
+  createTime?: string;
+  expireTime?: string;
+  replication: string;
+  locations: string[];
+}
+
+export interface GcpSecretVersion {
+  name: string;
+  version: string;
+  state: string;
+  createTime?: string;
+  destroyTime?: string;
+}
+
+export interface GcpSecretVersionsResult {
+  secretName: string;
+  versions: GcpSecretVersion[];
+}
+
 export interface GcpPubsubTopic {
   name: string;
   shortName: string;
@@ -1316,6 +1338,8 @@ export interface WorkspaceSnapshot {
   /** Present after GCP GKE enrichment; omit in fixtures/mocks. */
   gcpGkeClusters?: GcpGkeCluster[];
   gcpGkeNodePools?: GcpGkeNodePool[];
+  gcpSecrets?: GcpSecret[];
+  gcpSecretsStatusMessage?: string;
   gcpPubsubTopics?: GcpPubsubTopic[];
   gcpPubsubSubscriptions?: GcpPubsubSubscription[];
   gcpPubsubTopicsStatusMessage?: string;

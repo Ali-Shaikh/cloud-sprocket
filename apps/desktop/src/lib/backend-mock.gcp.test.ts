@@ -21,6 +21,24 @@ async function lockGcpWorkspace(): Promise<SessionSnapshot> {
 }
 
 describe("backend mock GCP multi-cloud smoke", () => {
+  it("lists global secret versions in read mode and guards project/service context", async () => {
+    await lockGcpWorkspace();
+    const inventory = await backendRequest<WorkspaceSnapshot>("gcp.inventory.get", { scope: "secrets" });
+    expect(inventory.gcpStorageBuckets).toEqual([]);
+    expect(inventory.gcpInventory).toEqual({ secrets: { loaded: true } });
+    const secretName = inventory.gcpSecrets![0].name;
+    const request = { profileId: "default", projectId: "platform-project", secretName };
+    const result = await backendRequest<{ secretName: string; versions: { state: string }[] }>("gcp.secrets.listVersions", request);
+    expect(result.secretName).toBe(secretName);
+    expect(result.versions[0].state).toBe("ENABLED");
+    await expect(backendRequest("gcp.secrets.listVersions", { ...request, projectId: "other" })).rejects.toThrow(/project changed/i);
+    await expect(backendRequest("gcp.secrets.listVersions", { ...request, secretName: "projects/other/secrets/app" })).rejects.toThrow(/no longer/i);
+    await backendRequest("preferences.update", { disabledProviders: [], disabledServices: { gcp: ["gcp-secret-manager"] } });
+    const hidden = await backendRequest<{ hits: { serviceId: string; resourceCount: number }[] }>("preferences.hiddenResources.get");
+    expect(hidden.hits).toContainEqual(expect.objectContaining({ serviceId: "gcp-secret-manager", resourceCount: 1 }));
+    await expect(backendRequest("gcp.secrets.listVersions", request)).rejects.toThrow(/disabled/i);
+    await backendRequest("preferences.update", { disabledProviders: [], disabledServices: {} });
+  });
   it("loads only Pub/Sub and gates publishing by the pinned project and write mode", async () => {
     await lockGcpWorkspace();
     const inventory = await backendRequest<WorkspaceSnapshot>("gcp.inventory.get", { scope: "pubsub" });
@@ -56,6 +74,7 @@ describe("backend mock GCP multi-cloud smoke", () => {
       "gcp-functions",
       "gcp-gke",
       "gcp-pubsub",
+      "gcp-secret-manager",
     ];
     for (const tabId of liveServiceIds) {
       const tab = session.workspaceTabs.find((entry: WorkspaceTab) => entry.tabId === tabId);

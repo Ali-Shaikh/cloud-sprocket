@@ -181,6 +181,7 @@ var expectedRPCMethods = []string{
 	"gcp.gke.selectCluster",
 	"gcp.inventory.get",
 	"gcp.pubsub.publish",
+	"gcp.secrets.listVersions",
 	"gcp.storage.copyObject",
 	"gcp.storage.createBucket",
 	"gcp.storage.deleteObject",

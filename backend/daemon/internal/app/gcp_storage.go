@@ -261,6 +261,7 @@ func (s *Service) enrichGcpWorkspace(
 	s.enrichGcpFunctionsInventory(workspace, session, nil)
 	s.enrichGcpGkeInventory(workspace, session, nil)
 	s.enrichGcpPubsubInventory(workspace, session, nil)
+	s.enrichGcpSecretsInventory(workspace, session, nil)
 }
 
 func (s *Service) withLockedGcpWorkspace(

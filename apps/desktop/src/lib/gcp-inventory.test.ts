@@ -15,6 +15,15 @@ import {
 import type { WorkspaceSnapshot } from "@/types/backend";
 
 describe("gcpInventoryLoaded", () => {
+  it("loads Secret Manager on demand and retains list failures for retry", () => {
+    expect(gcpInventoryScopeForTab("gcp-secret-manager")).toBe("secrets");
+    const workspace = { gcpSecrets: [] } as unknown as WorkspaceSnapshot;
+    expect(shouldFetchGcpInventory(workspace, "secrets", false)).toBe(true);
+    const failed = markGcpInventoryFetchError(workspace, "secrets", "Could not load metadata");
+    expect(failed.gcpSecretsStatusMessage).toBe("Could not load metadata");
+    expect(shouldFetchGcpInventory(failed, "secrets", false)).toBe(false);
+    expect(shouldFetchGcpInventory(failed, "secrets", false, true)).toBe(true);
+  });
   it("loads Pub/Sub once per tab and retries failed scopes on re-entry", () => {
     expect(gcpInventoryScopeForTab("gcp-pubsub")).toBe("pubsub");
     const empty = { gcpPubsubTopics: [], gcpPubsubSubscriptions: [] } as unknown as WorkspaceSnapshot;

@@ -17,11 +17,12 @@ import (
 // validGcpInventoryScopes is the closed set accepted by gcp.inventory.get.
 // Keep in sync with gcpServiceCatalog InventoryScope values.
 var validGcpInventoryScopes = map[string]struct{}{
-	"gcs":    {},
-	"gce":    {},
-	"gcf":    {},
-	"gke":    {},
-	"pubsub": {},
+	"gcs":     {},
+	"gce":     {},
+	"gcf":     {},
+	"gke":     {},
+	"pubsub":  {},
+	"secrets": {},
 }
 
 func normaliseGcpInventoryScope(scope string) string {
@@ -104,6 +105,8 @@ func (s *Service) enrichGcpInventoryScope(
 		s.enrichGcpFunctionsInventory(workspace, session, nil)
 	case "gke":
 		s.enrichGcpGkeInventory(workspace, session, nil)
+	case "secrets":
+		s.enrichGcpSecretsInventory(workspace, session, nil)
 	case "pubsub":
 		s.enrichGcpPubsubInventory(workspace, session, nil)
 	}

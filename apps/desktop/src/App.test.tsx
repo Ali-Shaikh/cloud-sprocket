@@ -15,6 +15,7 @@ import type {
   ProfileSummary,
   ProviderSummary,
   SessionSnapshot,
+  GcpSecretVersionsResult,
   WorkspaceSnapshot,
 } from "./types/backend";
 
@@ -94,6 +95,7 @@ const profileFixtures: ProfileSummary[] = [
 let sessionFixture: SessionSnapshot;
 let logFixtures: ActivityLogEntry[];
 let workspaceFixture: WorkspaceSnapshot;
+let secretVersionsResponse: Promise<GcpSecretVersionsResult> | undefined;
 let s3PrefixDelays: Map<string, number>;
 let backendEventHandlers: Record<string, (payload: unknown) => void>;
 let emulatorStartParams: Record<string, unknown> | undefined;
@@ -262,8 +264,18 @@ vi.mock("./lib/backend", () => ({
           ],
           azureStorageStatusMessage: "Loaded 1 storage account after refresh.",
         };
+      case "gcp.secrets.listVersions":
+        return secretVersionsResponse ?? { secretName: String(params?.secretName), versions: [{ name: `${params?.secretName}/versions/1`, version: "1", state: "ENABLED" }] };
       case "gcp.inventory.get": {
         const scope = String(params?.scope ?? "");
+        if (scope === "secrets") {
+          return {
+            ...workspaceFixture,
+            gcpSecrets: [{ name: "projects/platform-prod/secrets/config", shortName: "config", replication: "Automatic", locations: [] }],
+            gcpInventory: { secrets: { loaded: true } },
+            gcpStorageBuckets: [], gcpComputeInstances: [], gcpFunctions: [], gcpGkeClusters: [], gcpPubsubTopics: [], gcpPubsubSubscriptions: [],
+          };
+        }
         if (scope === "pubsub") {
           return {
             ...workspaceFixture,
@@ -694,6 +706,7 @@ vi.mock("./lib/backend", () => ({
 describe("App", () => {
   beforeEach(() => {
     __resetNotifications();
+    secretVersionsResponse = undefined;
     window.localStorage.setItem(ONBOARDING_COMPLETED_KEY, "true");
     sessionFixture = {
       currentProviderId: "aws",
@@ -2808,6 +2821,7 @@ describe("App", () => {
           detail: "Compute panel",
         },
         { tabId: "gcp-pubsub", label: "Pub/Sub", summary: "Topics", detail: "Pub/Sub panel" },
+        { tabId: "gcp-secret-manager", label: "Secret Manager", summary: "Metadata", detail: "Global secret metadata" },
       ],
     };
     workspaceFixture = {
@@ -2869,6 +2883,29 @@ describe("App", () => {
     await act(async () => { fireEvent.click(gcpNav.getByRole("button", { name: /Cloud Storage/ })); });
     expect(await screen.findByText("platform-artifacts")).toBeInTheDocument();
     expect(vi.mocked(backendRequest).mock.calls.filter(([method, params]) => method === "gcp.inventory.get" && params?.scope === "pubsub")).toHaveLength(1);
+    await act(async () => { fireEvent.click(gcpNav.getByRole("button", { name: /Secret Manager/ })); });
+    expect(await screen.findByRole("heading", { name: "Secret Manager" })).toBeInTheDocument();
+    expect(await screen.findByText("config")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("config"));
+    expect(await screen.findByText("ENABLED")).toBeInTheDocument();
+    expect(vi.mocked(backendRequest)).toHaveBeenCalledWith("gcp.secrets.listVersions", { profileId: "default", projectId: "platform-prod", secretName: "projects/platform-prod/secrets/config" });
+    let finishOldVersions!: (value: GcpSecretVersionsResult) => void;
+    secretVersionsResponse = new Promise((resolve) => { finishOldVersions = resolve; });
+    fireEvent.click(screen.getByRole("button", { name: "Reload versions" }));
+    fireEvent.click(screen.getByLabelText("Refresh", { selector: "button" }));
+    await screen.findByText("Select a secret to list version states and timestamps.");
+    await waitFor(() => expect(vi.mocked(backendRequest)).toHaveBeenCalledWith("actions.invoke", { actionId: "refresh" }));
+    await act(async () => {
+      backendEventHandlers["job.updated"]?.({ jobId: "job-1", kind: "discovery.refresh", label: "Discovery refresh", status: "completed", message: "Done", result: { ...workspaceFixture, gcpSecrets: [], gcpInventory: undefined } });
+    });
+    await waitFor(() => expect(vi.mocked(backendRequest).mock.calls.filter(([method, params]) => method === "gcp.inventory.get" && params?.scope === "secrets")).toHaveLength(2));
+    expect(await screen.findByText("config")).toBeInTheDocument();
+    await act(async () => { finishOldVersions({ secretName: "projects/platform-prod/secrets/config", versions: [{ name: "projects/platform-prod/secrets/config/versions/1", version: "1", state: "DISABLED" }] }); });
+    expect(screen.queryByText("DISABLED")).not.toBeInTheDocument();
+    expect(screen.queryByText("ENABLED")).not.toBeInTheDocument();
+    await act(async () => { fireEvent.click(gcpNav.getByRole("button", { name: /Cloud Storage/ })); });
+    expect(await screen.findByText("platform-artifacts")).toBeInTheDocument();
+    expect(vi.mocked(backendRequest).mock.calls.filter(([method, params]) => method === "gcp.inventory.get" && params?.scope === "secrets")).toHaveLength(2);
   }, 15000);
 
   it("refetches an open GCP tab after Refresh Discovery clears loaded rows", async () => {

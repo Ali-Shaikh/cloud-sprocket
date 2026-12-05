@@ -360,6 +360,11 @@ const mockGcpWorkspaceTabs: WorkspaceTab[] = [
     domain: "compute",
   },
   {
+    tabId: "gcp-secret-manager", label: "Secret Manager", summary: "Global secret and version metadata via gcloud.",
+    detail: "Browse global secrets, replication locations and version states. Secret payloads are not retrieved.",
+    category: "service", domain: "security",
+  },
+  {
     tabId: "gcp-pubsub", label: "Pub/Sub", summary: "Topics and subscriptions via gcloud.",
     detail: "Lists Pub/Sub topics and subscriptions for the open project. Publishing a text message needs write mode and confirmation.",
     category: "service", domain: "integration",
@@ -1731,6 +1736,12 @@ const mockServiceCatalogue: ServiceCatalogEntry[] = [
     enabled: true,
   },
   {
+    providerId: "gcp", serviceId: "gcp-secret-manager", label: "Secret Manager",
+    summary: "Global secret and version metadata via gcloud.",
+    detail: "Browse global secrets, replication locations and version states. Secret payloads are not retrieved.",
+    category: "service", domain: "security", inventoryScope: "secrets", enabled: true,
+  },
+  {
     providerId: "gcp", serviceId: "gcp-pubsub", label: "Pub/Sub",
     summary: "Topics and subscriptions via gcloud.",
     detail: "Lists Pub/Sub topics and subscriptions for the open project. Publishing a text message needs write mode and confirmation.",
@@ -1812,6 +1823,8 @@ function countMockCatalogueResources(
         return (workspace.gcpFunctions ?? []).length;
       case "gcp-gke":
         return (workspace.gcpGkeClusters ?? []).length;
+      case "gcp-secret-manager":
+        return (workspace.gcpSecrets ?? []).length;
       case "gcp-pubsub":
         return (workspace.gcpPubsubTopics ?? []).length + (workspace.gcpPubsubSubscriptions ?? []).length;
       default:
@@ -2147,6 +2160,8 @@ function buildMockWorkspace(): WorkspaceSnapshot {
       ? `Loaded ${mockGcpGkeClusters.length} GKE cluster(s) via gcloud.`
       : undefined,
     gcpGkeClusters: isGcpWorkspace ? mockGcpGkeClusters : [],
+    gcpSecrets: isGcpWorkspace ? [{ name: `projects/${profile?.attributes.find((field) => field.label.toLowerCase() === "project")?.value}/secrets/app-config`, shortName: "app-config", replication: "Automatic", locations: [], createTime: "2026-01-01T00:00:00Z" }] : [],
+    gcpSecretsStatusMessage: isGcpWorkspace ? "Loaded 1 global secrets." : undefined,
     gcpPubsubTopics: isGcpWorkspace ? mockGcpPubsubTopics : [],
     gcpPubsubSubscriptions: isGcpWorkspace ? mockGcpPubsubSubscriptions : [],
     gcpPubsubTopicsStatusMessage: isGcpWorkspace ? "Loaded 1 Pub/Sub topics." : undefined,
@@ -5602,6 +5617,16 @@ function registerMockHandlers(): Map<string, MockRpcHandler> {
     return Promise.resolve(buildMockGcpInventory(scope));
   };
   register("gcp.inventory.get", handle_gcp_inventory_get);
+  register("gcp.secrets.listVersions", async (params) => {
+    const workspace = buildMockWorkspace();
+    if (!mockState.session.isLocked || mockState.session.currentProviderId !== "gcp") throw new Error("Open a locked GCP workspace before loading secret versions.");
+    if (!isServiceEnabled(mockPreferencesState(), "gcp", "gcp-secret-manager")) throw new Error("Secret Manager is disabled in settings.");
+    const project = workspace.profile?.attributes.find((field) => field.label.toLowerCase() === "project")?.value;
+    if (params.profileId !== workspace.profile?.profileId || !project || params.projectId !== project) throw new Error("The GCP profile or project changed. Select the secret again.");
+    const secret = workspace.gcpSecrets?.find((item) => item.name === params.secretName);
+    if (!secret) throw new Error("This secret is no longer in the project's global inventory.");
+    return { secretName: secret.name, versions: [{ name: `${secret.name}/versions/1`, version: "1", state: "ENABLED", createTime: "2026-01-01T00:00:00Z" }] };
+  });
   register("gcp.pubsub.publish", async (params) => {
     const workspace = buildMockWorkspace();
     if (!mockState.session.isLocked || mockState.session.currentProviderId !== "gcp") throw new Error("Open a locked GCP workspace before publishing.");
@@ -5623,6 +5648,7 @@ function registerMockHandlers(): Map<string, MockRpcHandler> {
 function buildMockGcpInventory(scope: string): WorkspaceSnapshot {
   const workspace = buildMockWorkspace();
   if (scope === "pubsub" && (!mockState.session.isLocked || mockState.session.currentProviderId !== "gcp" || !isServiceEnabled(mockPreferencesState(), "gcp", "gcp-pubsub"))) throw new Error("Open a GCP workspace with Pub/Sub enabled before loading inventory.");
+  if (scope === "secrets" && (!mockState.session.isLocked || mockState.session.currentProviderId !== "gcp" || !isServiceEnabled(mockPreferencesState(), "gcp", "gcp-secret-manager"))) throw new Error("Open a GCP workspace with Secret Manager enabled before loading inventory.");
   const cleared: Partial<WorkspaceSnapshot> = {
     selectedGcpStorageBucket: undefined,
     gcpStoragePrefixFilter: undefined,
@@ -5642,6 +5668,8 @@ function buildMockGcpInventory(scope: string): WorkspaceSnapshot {
     gcpGkeStatusMessage: undefined,
     gcpGkeClusters: [],
     gcpGkeNodePools: [],
+    gcpSecrets: [],
+    gcpSecretsStatusMessage: undefined,
     gcpPubsubTopics: [],
     gcpPubsubSubscriptions: [],
     gcpPubsubTopicsStatusMessage: undefined,
@@ -5687,6 +5715,8 @@ function buildMockGcpInventory(scope: string): WorkspaceSnapshot {
         gcpGkeClusters: workspace.gcpGkeClusters,
         gcpGkeNodePools: workspace.gcpGkeNodePools,
       };
+    case "secrets":
+      return { ...workspace, ...cleared, gcpSecrets: workspace.gcpSecrets, gcpSecretsStatusMessage: workspace.gcpSecretsStatusMessage };
     case "pubsub":
       return {
         ...workspace, ...cleared,

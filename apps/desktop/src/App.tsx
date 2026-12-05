@@ -1538,6 +1538,7 @@ export default function App() {
     hiddenResourceEnablingServiceId,
     onEnableHiddenService: enableHiddenService,
     gcpInventoryLoading: gcpServiceInventoryLoading,
+    gcpInventoryRefreshToken,
   };
 
   const awsActionStatus = useMemo<AwsActionStatusContextValue>(
