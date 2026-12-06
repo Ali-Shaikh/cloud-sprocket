@@ -1844,17 +1844,26 @@ func TestResetManagedDirectorySkipsExternalCloudConfigPath(t *testing.T) {
 
 func waitForJobStatus(t *testing.T, events <-chan models.JobStatus, status string) models.JobStatus {
 	t.Helper()
-	// Windows CI can be slower under load; 2s has timed out flakily on
-	// TestAWSLifecycleJobUpdatedResultRemainsFullWorkspaceSnapshot.
-	timeout := time.After(8 * time.Second)
+	// Full-workspace jobs can exceed eight seconds on loaded Windows runners.
+	// Keep a bounded wait while reporting terminal failures immediately.
+	timer := time.NewTimer(30 * time.Second)
+	defer timer.Stop()
+	var lastJob models.JobStatus
 	for {
 		select {
-		case job := <-events:
+		case job, ok := <-events:
+			if !ok {
+				t.Fatalf("job events closed while waiting for status %s; last status %q: %s", status, lastJob.Status, lastJob.Message)
+			}
+			lastJob = job
 			if job.Status == status {
 				return job
 			}
-		case <-timeout:
-			t.Fatalf("timed out waiting for job status %s", status)
+			if job.Status == "failed" || job.Status == "completed" {
+				t.Fatalf("job ended with status %q while waiting for %s: %s", job.Status, status, job.Message)
+			}
+		case <-timer.C:
+			t.Fatalf("timed out waiting for job status %s; last status %q: %s", status, lastJob.Status, lastJob.Message)
 		}
 	}
 }
