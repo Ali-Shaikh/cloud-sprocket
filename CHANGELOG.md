@@ -13,6 +13,10 @@ Installers for every release are published on the
 
 - Cloud Logging discovers project log names and reads up to 100 recent entries on request, with time-window and minimum-severity controls. Log bodies are bounded, excluded from diagnostics and not cached.
 
+### Security
+
+- Removed unchecked allocation-size arithmetic from the shared gcloud command runner.
+
 ## [0.9.27] - 2026-12-06
 
 ### Added

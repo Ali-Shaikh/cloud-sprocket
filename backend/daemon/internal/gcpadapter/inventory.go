@@ -66,7 +66,7 @@ func (i *Inventory) run(ctx context.Context, profile models.ProfileSummary, args
 	if runner == nil {
 		runner = execRunner{}
 	}
-	fullArgs := make([]string, 0, len(args)+2)
+	var fullArgs []string
 	if configName := strings.TrimSpace(profile.ProfileID); configName != "" {
 		fullArgs = append(fullArgs, "--configuration="+configName)
 	}
