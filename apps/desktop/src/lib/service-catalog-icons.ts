@@ -73,6 +73,7 @@ const SERVICE_ICON_URLS: Record<string, string> = {
   "gcp-gke": gcpIconUrl,
   "gcp-pubsub": gcpIconUrl,
   "gcp-secret-manager": gcpIconUrl,
+  "gcp-logging": gcpIconUrl,
 };
 
 export function serviceCatalogIconUrl(serviceId: string): string | undefined {

@@ -159,6 +159,12 @@ func (s *Service) probeGcpCatalogueEntry(
 	case "gcp-gke":
 		s.enrichGcpGkeInventory(workspace, session, nil)
 		return countCatalogueResources(workspace, entry.ProviderID, entry.ServiceID)
+	case "gcp-logging":
+		if s.gcpLogging == nil || workspace.Profile == nil {
+			return 0, false
+		}
+		items, err := s.gcpLogging.ListLogs(ctx, *workspace.Profile)
+		return len(items), err == nil
 	case "gcp-secret-manager":
 		// Probes intentionally inspect disabled services, without enabling their
 		// normal inventory path or loading any version/payload data.
@@ -375,6 +381,11 @@ func countCatalogueResources(
 			return len(workspace.GcpFunctions), true
 		case "gcp-gke":
 			return len(workspace.GcpGkeClusters), true
+		case "gcp-logging":
+			if workspace.GcpInventory["logs"].EmptyReason == models.InventoryEmptyError {
+				return 0, false
+			}
+			return len(workspace.GcpLogs), true
 		case "gcp-secret-manager":
 			if workspace.GcpInventory["secrets"].EmptyReason == models.InventoryEmptyError {
 				return 0, false

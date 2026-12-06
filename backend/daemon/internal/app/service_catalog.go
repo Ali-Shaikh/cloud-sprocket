@@ -348,6 +348,13 @@ func gcpServiceCatalog() []serviceCatalogEntry {
 			InventoryScope: "gke",
 		},
 		{
+			ProviderID: "gcp", ServiceID: "gcp-logging", Label: "Cloud Logging",
+			Summary:  "Project logs and recent entries via gcloud.",
+			Detail:   "Discover project log names and explicitly read bounded recent entries by time window and severity.",
+			Category: workspaceTabCategoryService, Domain: serviceDomainObservability,
+			InventoryScope: "logs",
+		},
+		{
 			ProviderID: "gcp", ServiceID: "gcp-secret-manager", Label: "Secret Manager",
 			Summary:  "Global secret and version metadata via gcloud.",
 			Detail:   "Browse global secrets, replication locations and version states. Secret payloads are not retrieved.",

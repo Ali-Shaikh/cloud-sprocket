@@ -180,6 +180,7 @@ var expectedRPCMethods = []string{
 	"gcp.gke.getCredentials",
 	"gcp.gke.selectCluster",
 	"gcp.inventory.get",
+	"gcp.logging.read",
 	"gcp.pubsub.publish",
 	"gcp.secrets.listVersions",
 	"gcp.storage.copyObject",

@@ -162,6 +162,7 @@ export const emptyWorkspace: WorkspaceSnapshot = {
   gcpFunctions: [],
   gcpGkeClusters: [],
   gcpGkeNodePools: [],
+  gcpLogs: [],
   gcpSecrets: [],
   gcpPubsubTopics: [],
   gcpPubsubSubscriptions: [],
@@ -935,6 +936,9 @@ export function mergeGcpInventoryScope(
         gcpGkeNodePools: normalised.gcpGkeNodePools,
       });
       break;
+    case "logs":
+      merged=normaliseWorkspaceSnapshot({...current,gcpLogs:normalised.gcpLogs,gcpLoggingStatusMessage:normalised.gcpLoggingStatusMessage});
+      break;
     case "secrets":
       merged = normaliseWorkspaceSnapshot({
         ...current,
@@ -1455,6 +1459,8 @@ export function normaliseWorkspaceSnapshot(snapshot: Partial<WorkspaceSnapshot> 
     gcpGkeStatusMessage: source.gcpGkeStatusMessage,
     gcpGkeClusters: normaliseArray(source.gcpGkeClusters).map(normaliseGcpGkeCluster),
     gcpGkeNodePools: normaliseArray(source.gcpGkeNodePools).map(normaliseGcpGkeNodePool),
+    gcpLogs: normaliseArray(source.gcpLogs),
+    gcpLoggingStatusMessage: source.gcpLoggingStatusMessage,
     gcpSecrets: normaliseArray(source.gcpSecrets).map((secret) => ({ ...secret, locations: normaliseArray(secret.locations) })),
     gcpSecretsStatusMessage: source.gcpSecretsStatusMessage,
     gcpPubsubTopics: normaliseArray(source.gcpPubsubTopics),

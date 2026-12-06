@@ -15,6 +15,7 @@ import type {
   GcpStorageSignUrlResult,
   GcpPubsubPublishResult,
   GcpSecretVersionsResult,
+  GcpLogEntriesResult,
   WorkspaceSnapshot,
 } from "@/types/backend";
 import ConnectView from "@/views/ConnectView";
@@ -38,6 +39,7 @@ import {
   GcpGkeView,
   GcpPubsubView,
   GcpSecretsView,
+  GcpLoggingView,
 } from "@/views/workspace/lazy-views";
 import SettingsView from "@/views/SettingsView";
 import { AwsWorkspaceTabs, AWS_TAB_IDS } from "./aws-workspace-tabs";
@@ -412,6 +414,17 @@ export function WorkspaceTabRouter(props: WorkspaceTabRouterProps): ReactNode {
         }
       />
     );
+  }
+
+  if (session.isLocked && activeWorkspaceTabId === "gcp-logging") {
+    const profileId=activeWorkspace.profile?.profileId??"";
+    const projectId=activeWorkspace.profile?.attributes.find((field)=>field.label.toLowerCase()==="project")?.value??"";
+    return <GcpLoggingView
+      key={JSON.stringify([profileId,projectId,props.gcpInventoryRefreshToken??0,props.gcpInventoryLoading??false])}
+      workspace={activeWorkspace} inventoryLoading={props.gcpInventoryLoading}
+      onRefresh={()=>{void refreshDiscovery();}}
+      onRead={(logName,windowHours,minSeverity)=>backendRequest<GcpLogEntriesResult>("gcp.logging.read",{profileId,projectId,logName,windowHours,minSeverity})}
+    />;
   }
 
   if (session.isLocked && activeWorkspaceTabId === "gcp-secret-manager") {
