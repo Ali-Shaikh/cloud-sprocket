@@ -46,6 +46,10 @@ const debugLogs: DebugLogEntry[] = [];
 let debugLogListener: ((entry: DebugLogEntry) => void) | null = null;
 const DEBUG_PAYLOAD_MAX_CHARS = 2_000;
 
+function debugResponsePayload(method: string, result: unknown): unknown {
+  return method === "gcp.logging.read" ? "[redacted log entries]" : truncateDebugPayload(result);
+}
+
 function truncateDebugPayload(payload: unknown): unknown {
   if (payload == null) {
     return payload;
@@ -266,7 +270,7 @@ export async function backendRequest<T>(
         timestamp: new Date().toISOString(),
         type: "response",
         method,
-        payload: { requestId, result: truncateDebugPayload(result) },
+        payload: { requestId, result: debugResponsePayload(method, result) },
       });
       return result;
     } catch (error) {
@@ -274,7 +278,7 @@ export async function backendRequest<T>(
         timestamp: new Date().toISOString(),
         type: "error",
         method,
-        payload: { requestId, error: error instanceof Error ? error.message : String(error) },
+        payload: { requestId, error: method === "gcp.logging.read" ? "Cloud Logging read failed." : error instanceof Error ? error.message : String(error) },
       });
       throw error;
     }
@@ -286,7 +290,7 @@ export async function backendRequest<T>(
       timestamp: new Date().toISOString(),
       type: "response",
       method,
-      payload: { requestId, result: truncateDebugPayload(result) },
+      payload: { requestId, result: debugResponsePayload(method, result) },
     });
     return result;
   } catch (error) {
@@ -295,7 +299,7 @@ export async function backendRequest<T>(
       timestamp: new Date().toISOString(),
       type: "error",
       method,
-      payload: { requestId, code: safeError.code, error: safeError.message },
+      payload: { requestId, code: safeError.code, error: method === "gcp.logging.read" ? "Cloud Logging read failed." : safeError.message },
     });
     throw safeError;
   }

@@ -256,6 +256,12 @@ type GcpFunctionsInventory interface {
 	CallFunction(ctx context.Context, profile models.ProfileSummary, name string, region string, generation string, data string) (models.GcpCloudFunctionInvokeResult, error)
 }
 
+// GcpLoggingInventory lists project log names and reads bounded recent entries.
+type GcpLoggingInventory interface {
+	ListLogs(context.Context, models.ProfileSummary) ([]models.GcpLog, error)
+	ReadLogEntries(context.Context, models.ProfileSummary, string, int, string) (models.GcpLogEntriesResult, error)
+}
+
 // GcpSecretsInventory reads global secret and version metadata without payload access.
 type GcpSecretsInventory interface {
 	ListSecrets(context.Context, models.ProfileSummary) ([]models.GcpSecret, error)

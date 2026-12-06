@@ -16,6 +16,7 @@ import type {
   ProviderSummary,
   SessionSnapshot,
   GcpSecretVersionsResult,
+  GcpLogEntriesResult,
   WorkspaceSnapshot,
 } from "./types/backend";
 
@@ -96,6 +97,7 @@ let sessionFixture: SessionSnapshot;
 let logFixtures: ActivityLogEntry[];
 let workspaceFixture: WorkspaceSnapshot;
 let secretVersionsResponse: Promise<GcpSecretVersionsResult> | undefined;
+let loggingReadResponse: Promise<GcpLogEntriesResult> | undefined;
 let s3PrefixDelays: Map<string, number>;
 let backendEventHandlers: Record<string, (payload: unknown) => void>;
 let emulatorStartParams: Record<string, unknown> | undefined;
@@ -264,10 +266,15 @@ vi.mock("./lib/backend", () => ({
           ],
           azureStorageStatusMessage: "Loaded 1 storage account after refresh.",
         };
+      case "gcp.logging.read":
+        return loggingReadResponse??{logName:String(params?.logName),entries:[{timestamp:"2026-12-06T00:00:00Z",severity:"INFO",resourceType:"global",payloadType:"Text",payload:"current-log-content",payloadTruncated:false}],fromTime:"from",toTime:"to",limit:100,hasMore:false};
       case "gcp.secrets.listVersions":
         return secretVersionsResponse ?? { secretName: String(params?.secretName), versions: [{ name: `${params?.secretName}/versions/1`, version: "1", state: "ENABLED" }] };
       case "gcp.inventory.get": {
         const scope = String(params?.scope ?? "");
+        if (scope === "logs") {
+          return {...workspaceFixture,gcpLogs:[{name:"projects/platform-prod/logs/application",shortName:"application"}],gcpInventory:{logs:{loaded:true}},gcpStorageBuckets:[],gcpSecrets:[],gcpComputeInstances:[],gcpFunctions:[],gcpGkeClusters:[]};
+        }
         if (scope === "secrets") {
           return {
             ...workspaceFixture,
@@ -707,6 +714,7 @@ describe("App", () => {
   beforeEach(() => {
     __resetNotifications();
     secretVersionsResponse = undefined;
+    loggingReadResponse=undefined;
     window.localStorage.setItem(ONBOARDING_COMPLETED_KEY, "true");
     sessionFixture = {
       currentProviderId: "aws",
@@ -2822,6 +2830,7 @@ describe("App", () => {
         },
         { tabId: "gcp-pubsub", label: "Pub/Sub", summary: "Topics", detail: "Pub/Sub panel" },
         { tabId: "gcp-secret-manager", label: "Secret Manager", summary: "Metadata", detail: "Global secret metadata" },
+        {tabId:"gcp-logging",label:"Cloud Logging",summary:"Log names",detail:"Project logs"},
       ],
     };
     workspaceFixture = {
@@ -2906,6 +2915,24 @@ describe("App", () => {
     await act(async () => { fireEvent.click(gcpNav.getByRole("button", { name: /Cloud Storage/ })); });
     expect(await screen.findByText("platform-artifacts")).toBeInTheDocument();
     expect(vi.mocked(backendRequest).mock.calls.filter(([method, params]) => method === "gcp.inventory.get" && params?.scope === "secrets")).toHaveLength(2);
+    await act(async()=>{fireEvent.click(gcpNav.getByRole("button",{name:/Cloud Logging/}));});
+    expect(await screen.findByText("application")).toBeInTheDocument();
+    expect(vi.mocked(backendRequest).mock.calls.filter(([method])=>method==="gcp.logging.read")).toHaveLength(0);
+    fireEvent.click(screen.getByText("application"));fireEvent.click(screen.getByRole("button",{name:"Read recent entries"}));
+    expect(await screen.findByText("current-log-content")).toBeInTheDocument();
+    expect(vi.mocked(backendRequest)).toHaveBeenCalledWith("gcp.logging.read",{profileId:"default",projectId:"platform-prod",logName:"projects/platform-prod/logs/application",windowHours:1,minSeverity:""});
+    let finishOldLog!:(value:GcpLogEntriesResult)=>void;
+    loggingReadResponse=new Promise((resolve)=>{finishOldLog=resolve;});
+    fireEvent.click(screen.getByRole("button",{name:"Read recent entries"}));
+    fireEvent.click(screen.getByLabelText("Refresh",{selector:"button"}));
+    await screen.findByText("Select a log above.");
+    await act(async()=>{backendEventHandlers["job.updated"]?.({jobId:"job-1",kind:"discovery.refresh",label:"Discovery refresh",status:"completed",message:"Done",result:{...workspaceFixture,gcpLogs:[],gcpInventory:undefined}});});
+    await waitFor(()=>expect(vi.mocked(backendRequest).mock.calls.filter(([method,params])=>method==="gcp.inventory.get"&&params?.scope==="logs")).toHaveLength(2));
+    expect(await screen.findByText("application")).toBeInTheDocument();
+    await act(async()=>{finishOldLog({logName:"projects/platform-prod/logs/application",entries:[{timestamp:"old",severity:"ERROR",resourceType:"global",payloadType:"Text",payload:"old-log-content",payloadTruncated:false}],fromTime:"from",toTime:"to",limit:100,hasMore:false});});
+    expect(screen.queryByText("old-log-content")).not.toBeInTheDocument();
+    await act(async()=>{fireEvent.click(gcpNav.getByRole("button",{name:/Cloud Storage/}));});
+    expect(await screen.findByText("platform-artifacts")).toBeInTheDocument();
   }, 15000);
 
   it("refetches an open GCP tab after Refresh Discovery clears loaded rows", async () => {

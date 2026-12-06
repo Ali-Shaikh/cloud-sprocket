@@ -287,6 +287,7 @@ export default function OverviewView({
         "gcp-pubsub",
       ),
     ];
+    gcpCards.push(gcpScopeStat(workspace, "Project logs", "logs", workspace.gcpLogs?.length ?? 0, "gcp-logging"));
     gcpCards.push(gcpScopeStat(workspace, "Global secrets", "secrets", workspace.gcpSecrets?.length ?? 0, "gcp-secret-manager"));
     stats.push(...statsForEnabledTabs(gcpCards, session.workspaceTabs));
   }

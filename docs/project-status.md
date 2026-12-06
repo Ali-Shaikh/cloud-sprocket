@@ -5,7 +5,7 @@
 **Latest release:** [v0.9.27](https://github.com/Ali-Shaikh/cloud-sprocket/releases/tag/v0.9.27)
 **Recent releases:** v0.9.27 (global Secret Manager metadata), v0.9.26 (Pub/Sub inventory and publishing), v0.9.25 (Tauri dependency security updates), v0.9.24 (Google Cloud operator actions and dependency security updates)
 
-**Post-v0.9.27 on `dev` (not yet released):** None.
+**Post-v0.9.27 on `dev` (not yet released):** Cloud Logging project inventory and bounded recent-entry reads.
 
 CloudSprocket is a local-first desktop cloud workbench: React + TypeScript + Tauri v2 + Go sidecar. The PySide6 legacy app was removed in PR #67. The Tauri rewrite is the active product. The app is labelled **Developer Preview** (not production-ready).
 
@@ -65,7 +65,7 @@ Recent highlights: WAF workbench, Log Analytics, PostgreSQL Flexible Server star
 
 ### GCP (live via gcloud CLI)
 
-Six live service tabs:
+Seven live service tabs:
 
 | Service | Operations |
 |---------|------------|
@@ -75,6 +75,7 @@ Six live service tabs:
 | GKE | List clusters and node pools, get credentials and update kubeconfig |
 | Pub/Sub | List topics and subscriptions, publish UTF-8 text after confirmation |
 | Secret Manager | List global secret metadata, replication locations and version states |
+| Cloud Logging | List project log names, read recent entries by time window and minimum severity |
 
 Write mutations gated by per-session `gcpWriteModeEnabled`. Profile discovery and overview remain available.
 
@@ -109,7 +110,7 @@ F-028 desktop providers and F-029 daemon domain extraction for the planned phase
 | Cosmos SQL query panel (Step 6 remainder) | Done in v0.9.15 |
 | Broader AWS write ops on inventory-only tabs (API GW, CFN, etc.) | Low priority; inventory-first by design |
 | Service enablement Phase 4 onboarding wizard | v0.9.x polish |
-| Deeper GCP workspace (Cloud Logging, Cloud SQL, IAM; SDK path undecided) | Next service slices; v0.10 scope decision |
+| Deeper GCP workspace (Cloud SQL, IAM; SDK path undecided) | Next service slices; v0.10 scope decision |
 | Legacy AWS: Who Am I, SSO login/logout UI, open-config folder | Breadth vs polish |
 | Performance Phase 4 (partial snapshots, push events) | v0.10 stabilisation |
 | Upstream Rust advisory warnings | Four maintenance trackers: #435, #436, #437, #444; require upstream fixes or dependency migrations |

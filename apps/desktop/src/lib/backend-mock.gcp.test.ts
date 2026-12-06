@@ -3,7 +3,7 @@
 
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { backendRequest } from "@/lib/backend";
+import { backendRequest, clearDebugLogs, getDebugLogs } from "@/lib/backend";
 import type {
   SessionSnapshot,
   WorkspaceSnapshot,
@@ -21,6 +21,26 @@ async function lockGcpWorkspace(): Promise<SessionSnapshot> {
 }
 
 describe("backend mock GCP multi-cloud smoke", () => {
+  it("reads project logs explicitly in read mode without caching payloads or diagnostics",async()=>{
+    await lockGcpWorkspace();
+    const inventory=await backendRequest<WorkspaceSnapshot>("gcp.inventory.get",{scope:"logs"});
+    expect(inventory.gcpInventory).toEqual({logs:{loaded:true}});
+    expect(inventory.gcpStorageBuckets).toEqual([]);
+    const logName=inventory.gcpLogs![0].name;
+    const request={profileId:"default",projectId:"platform-project",logName,windowHours:24,minSeverity:"ERROR"};
+    clearDebugLogs();
+    const result=await backendRequest<{entries:{payload:string}[]}>("gcp.logging.read",request);
+    expect(result.entries[0].payload).toBe("Preview application event");
+    expect(JSON.stringify(getDebugLogs())).not.toContain("Preview application event");
+    await expect(backendRequest("gcp.logging.read",{...request,projectId:"other"})).rejects.toThrow(/project changed/i);
+    await expect(backendRequest("gcp.logging.read",{...request,logName:"projects/other/logs/app"})).rejects.toThrow(/no longer/i);
+    await expect(backendRequest("gcp.logging.read",{...request,windowHours:2})).rejects.toThrow(/supported/i);
+    await backendRequest("preferences.update",{disabledProviders:[],disabledServices:{gcp:["gcp-logging"]}});
+    const hidden=await backendRequest<{hits:{serviceId:string;resourceCount:number}[]}>("preferences.hiddenResources.get");
+    expect(hidden.hits).toContainEqual(expect.objectContaining({serviceId:"gcp-logging",resourceCount:1}));
+    await expect(backendRequest("gcp.logging.read",request)).rejects.toThrow(/disabled/i);
+    await backendRequest("preferences.update",{disabledProviders:[],disabledServices:{}});
+  });
   it("lists global secret versions in read mode and guards project/service context", async () => {
     await lockGcpWorkspace();
     const inventory = await backendRequest<WorkspaceSnapshot>("gcp.inventory.get", { scope: "secrets" });
@@ -75,6 +95,7 @@ describe("backend mock GCP multi-cloud smoke", () => {
       "gcp-gke",
       "gcp-pubsub",
       "gcp-secret-manager",
+      "gcp-logging",
     ];
     for (const tabId of liveServiceIds) {
       const tab = session.workspaceTabs.find((entry: WorkspaceTab) => entry.tabId === tabId);

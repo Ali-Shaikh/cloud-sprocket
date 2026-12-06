@@ -8,6 +8,16 @@ import { backendRequest, clearDebugLogs, getDebugLogs } from "./backend-ipc";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 describe("Pub/Sub transport diagnostics", () => {
+  it("redacts native log responses and errors while preserving the result for the view", async () => {
+    const result = { logName: "projects/demo/logs/app", entries: [{ payload: "private-log-content" }] };
+    vi.mocked(invoke).mockResolvedValueOnce(result);
+    expect(await backendRequest("gcp.logging.read", { logName: result.logName, windowHours: 1 })).toEqual(result);
+    expect(JSON.stringify(getDebugLogs())).not.toContain("private-log-content");
+    expect(JSON.stringify(getDebugLogs())).toContain("[redacted log entries]");
+    vi.mocked(invoke).mockRejectedValueOnce(new Error("private-log-error"));
+    await expect(backendRequest("gcp.logging.read")).rejects.toThrow();
+    expect(JSON.stringify(getDebugLogs())).not.toContain("private-log-error");
+  });
   beforeEach(() => {
     clearDebugLogs();
     vi.mocked(invoke).mockReset();

@@ -1666,6 +1666,8 @@ type WorkspaceSnapshot struct {
 	GcpGkeStatusMessage                 string                  `json:"gcpGkeStatusMessage,omitempty"`
 	GcpGkeClusters                      []GcpGkeCluster         `json:"gcpGkeClusters"`
 	GcpGkeNodePools                     []GcpGkeNodePool        `json:"gcpGkeNodePools"`
+	GcpLogs                             []GcpLog                `json:"gcpLogs"`
+	GcpLoggingStatusMessage             string                  `json:"gcpLoggingStatusMessage,omitempty"`
 	GcpSecrets                          []GcpSecret             `json:"gcpSecrets"`
 	GcpSecretsStatusMessage             string                  `json:"gcpSecretsStatusMessage,omitempty"`
 	GcpPubsubTopics                     []GcpPubsubTopic        `json:"gcpPubsubTopics"`

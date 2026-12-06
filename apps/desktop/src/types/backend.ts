@@ -329,6 +329,27 @@ export interface GcpGkeCluster {
   summary?: string;
 }
 
+export interface GcpLog { name: string; shortName: string }
+
+export interface GcpLogEntry {
+  timestamp: string;
+  severity: string;
+  resourceType: string;
+  insertId?: string;
+  payloadType: string;
+  payload: string;
+  payloadTruncated: boolean;
+}
+
+export interface GcpLogEntriesResult {
+  logName: string;
+  entries: GcpLogEntry[];
+  fromTime: string;
+  toTime: string;
+  limit: number;
+  hasMore: boolean;
+}
+
 export interface GcpSecret {
   name: string;
   shortName: string;
@@ -1338,6 +1359,8 @@ export interface WorkspaceSnapshot {
   /** Present after GCP GKE enrichment; omit in fixtures/mocks. */
   gcpGkeClusters?: GcpGkeCluster[];
   gcpGkeNodePools?: GcpGkeNodePool[];
+  gcpLogs?: GcpLog[];
+  gcpLoggingStatusMessage?: string;
   gcpSecrets?: GcpSecret[];
   gcpSecretsStatusMessage?: string;
   gcpPubsubTopics?: GcpPubsubTopic[];

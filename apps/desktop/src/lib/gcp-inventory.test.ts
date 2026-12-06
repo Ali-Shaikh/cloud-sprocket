@@ -15,6 +15,15 @@ import {
 import type { WorkspaceSnapshot } from "@/types/backend";
 
 describe("gcpInventoryLoaded", () => {
+  it("loads project log names on demand and preserves failed-list retry semantics",()=>{
+    expect(gcpInventoryScopeForTab("gcp-logging")).toBe("logs");
+    const workspace={gcpLogs:[]} as unknown as WorkspaceSnapshot;
+    expect(shouldFetchGcpInventory(workspace,"logs",false)).toBe(true);
+    const failed=markGcpInventoryFetchError(workspace,"logs","Could not list logs");
+    expect(failed.gcpLoggingStatusMessage).toBe("Could not list logs");
+    expect(shouldFetchGcpInventory(failed,"logs",false)).toBe(false);
+    expect(shouldFetchGcpInventory(failed,"logs",false,true)).toBe(true);
+  });
   it("loads Secret Manager on demand and retains list failures for retry", () => {
     expect(gcpInventoryScopeForTab("gcp-secret-manager")).toBe("secrets");
     const workspace = { gcpSecrets: [] } as unknown as WorkspaceSnapshot;

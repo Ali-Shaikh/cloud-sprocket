@@ -419,6 +419,12 @@ describe("formatBackendError", () => {
 });
 
 describe("mergeGcpInventoryScope", () => {
+  it("merges log names without losing Storage or Secret Manager metadata",()=>{
+    const current=normaliseWorkspaceSnapshot({gcpStorageBuckets:[{name:"keep"}],gcpSecrets:[{name:"projects/demo/secrets/keep",shortName:"keep",replication:"Automatic",locations:[]}],gcpInventory:{gcs:{loaded:true},secrets:{loaded:true}}});
+    const incoming=normaliseWorkspaceSnapshot({gcpLogs:[{name:"projects/demo/logs/app",shortName:"app"}],gcpLoggingStatusMessage:"Loaded logs",gcpInventory:{logs:{loaded:true}}});
+    const merged=mergeGcpInventoryScope(current,incoming,"logs");
+    expect(merged.gcpLogs).toEqual(incoming.gcpLogs);expect(merged.gcpSecrets).toEqual(current.gcpSecrets);expect(merged.gcpStorageBuckets).toEqual(current.gcpStorageBuckets);expect(merged.gcpInventory).toEqual({...current.gcpInventory,logs:{loaded:true}});
+  });
   it("merges secret metadata without clearing loaded Pub/Sub and Storage", () => {
     const current = normaliseWorkspaceSnapshot({ gcpStorageBuckets: [{ name: "keep" }], gcpPubsubTopics: [{ name: "projects/demo/topics/keep", shortName: "keep" }], gcpInventory: { gcs: { loaded: true }, pubsub: { loaded: true } } });
     const incoming = normaliseWorkspaceSnapshot({ gcpSecrets: [{ name: "projects/demo/secrets/app", shortName: "app", replication: "Automatic", locations: [] }], gcpSecretsStatusMessage: "Showing cached metadata", gcpInventory: { secrets: { loaded: true, emptyReason: "error" } } });
