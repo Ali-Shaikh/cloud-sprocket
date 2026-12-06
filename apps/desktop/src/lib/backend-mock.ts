@@ -360,6 +360,11 @@ const mockGcpWorkspaceTabs: WorkspaceTab[] = [
     domain: "compute",
   },
   {
+    tabId: "gcp-sql", label: "Cloud SQL", summary: "Instance and database metadata via gcloud.",
+    detail: "Browse Cloud SQL instances and database metadata without connecting to a database or retrieving credentials.",
+    category: "service", domain: "database",
+  },
+  {
     tabId: "gcp-logging", label: "Cloud Logging", summary: "Project logs and recent entries via gcloud.",
     detail: "Discover project log names and explicitly read bounded recent entries by time window and severity.",
     category: "service", domain: "observability",
@@ -1741,6 +1746,12 @@ const mockServiceCatalogue: ServiceCatalogEntry[] = [
     enabled: true,
   },
   {
+    providerId: "gcp", serviceId: "gcp-sql", label: "Cloud SQL",
+    summary: "Instance and database metadata via gcloud.",
+    detail: "Browse Cloud SQL instances and database metadata without connecting to a database or retrieving credentials.",
+    category: "service", domain: "database", inventoryScope: "sql", enabled: true,
+  },
+  {
     providerId: "gcp", serviceId: "gcp-logging", label: "Cloud Logging",
     summary: "Project logs and recent entries via gcloud.",
     detail: "Discover project log names and explicitly read bounded recent entries by time window and severity.",
@@ -1834,6 +1845,8 @@ function countMockCatalogueResources(
         return (workspace.gcpFunctions ?? []).length;
       case "gcp-gke":
         return (workspace.gcpGkeClusters ?? []).length;
+      case "gcp-sql":
+        return (workspace.gcpSqlInstances??[]).length;
       case "gcp-logging":
         return (workspace.gcpLogs??[]).length;
       case "gcp-secret-manager":
@@ -2173,6 +2186,8 @@ function buildMockWorkspace(): WorkspaceSnapshot {
       ? `Loaded ${mockGcpGkeClusters.length} GKE cluster(s) via gcloud.`
       : undefined,
     gcpGkeClusters: isGcpWorkspace ? mockGcpGkeClusters : [],
+    gcpSqlInstances: isGcpWorkspace ? [{name:"platform-db",projectId:profile?.attributes.find((field)=>field.label.toLowerCase()==="project")?.value??"",databaseVersion:"POSTGRES_17",state:"RUNNABLE",region:"europe-west1",tier:"db-custom-2-7680",availabilityType:"REGIONAL",diskSizeGb:"20",diskType:"PD_SSD",storageAutoResize:true,connectionName:`${profile?.attributes.find((field)=>field.label.toLowerCase()==="project")?.value}:europe-west1:platform-db`}] : [],
+    gcpSqlStatusMessage: isGcpWorkspace ? "Loaded 1 Cloud SQL instances." : undefined,
     gcpLogs: isGcpWorkspace ? [{name:`projects/${profile?.attributes.find((field)=>field.label.toLowerCase()==="project")?.value}/logs/app`,shortName:"app"}] : [],
     gcpLoggingStatusMessage: isGcpWorkspace ? "Loaded 1 project logs." : undefined,
     gcpSecrets: isGcpWorkspace ? [{ name: `projects/${profile?.attributes.find((field) => field.label.toLowerCase() === "project")?.value}/secrets/app-config`, shortName: "app-config", replication: "Automatic", locations: [], createTime: "2026-01-01T00:00:00Z" }] : [],
@@ -5632,6 +5647,16 @@ function registerMockHandlers(): Map<string, MockRpcHandler> {
     return Promise.resolve(buildMockGcpInventory(scope));
   };
   register("gcp.inventory.get", handle_gcp_inventory_get);
+  register("gcp.sql.listDatabases",async(params)=>{
+    const workspace=buildMockWorkspace();
+    if(!mockState.session.isLocked||mockState.session.currentProviderId!=="gcp")throw new Error("Open a locked GCP workspace before loading database metadata.");
+    if(!isServiceEnabled(mockPreferencesState(),"gcp","gcp-sql"))throw new Error("Cloud SQL is disabled in settings.");
+    const project=workspace.profile?.attributes.find((field)=>field.label.toLowerCase()==="project")?.value;
+    if(params.profileId!==workspace.profile?.profileId||!project||params.projectId!==project)throw new Error("The GCP profile or project changed. Select the instance again.");
+    const instance=workspace.gcpSqlInstances?.find((item)=>item.name===params.instanceName);
+    if(!instance)throw new Error("This instance is no longer in the project's inventory.");
+    return {instanceName:instance.name,databases:[{name:"app",charset:"UTF8",collation:"en_US.UTF8"}]};
+  });
   register("gcp.logging.read", async (params) => {
     const workspace=buildMockWorkspace();
     if (!mockState.session.isLocked || mockState.session.currentProviderId!=="gcp") throw new Error("Open a locked GCP workspace before reading logs.");
@@ -5677,6 +5702,7 @@ function buildMockGcpInventory(scope: string): WorkspaceSnapshot {
   if (scope === "pubsub" && (!mockState.session.isLocked || mockState.session.currentProviderId !== "gcp" || !isServiceEnabled(mockPreferencesState(), "gcp", "gcp-pubsub"))) throw new Error("Open a GCP workspace with Pub/Sub enabled before loading inventory.");
   if (scope === "secrets" && (!mockState.session.isLocked || mockState.session.currentProviderId !== "gcp" || !isServiceEnabled(mockPreferencesState(), "gcp", "gcp-secret-manager"))) throw new Error("Open a GCP workspace with Secret Manager enabled before loading inventory.");
   if (scope==="logs" && (!mockState.session.isLocked || mockState.session.currentProviderId!=="gcp" || !isServiceEnabled(mockPreferencesState(),"gcp","gcp-logging"))) throw new Error("Open a GCP workspace with Cloud Logging enabled before loading inventory.");
+  if(scope==="sql"&&(!mockState.session.isLocked||mockState.session.currentProviderId!=="gcp"||!isServiceEnabled(mockPreferencesState(),"gcp","gcp-sql")))throw new Error("Open a GCP workspace with Cloud SQL enabled before loading inventory.");
   const cleared: Partial<WorkspaceSnapshot> = {
     selectedGcpStorageBucket: undefined,
     gcpStoragePrefixFilter: undefined,
@@ -5696,6 +5722,8 @@ function buildMockGcpInventory(scope: string): WorkspaceSnapshot {
     gcpGkeStatusMessage: undefined,
     gcpGkeClusters: [],
     gcpGkeNodePools: [],
+    gcpSqlInstances: [],
+    gcpSqlStatusMessage: undefined,
     gcpLogs: [],
     gcpLoggingStatusMessage: undefined,
     gcpSecrets: [],
@@ -5749,6 +5777,8 @@ function buildMockGcpInventory(scope: string): WorkspaceSnapshot {
       return { ...workspace, ...cleared, gcpSecrets: workspace.gcpSecrets, gcpSecretsStatusMessage: workspace.gcpSecretsStatusMessage };
     case "logs":
       return {...workspace,...cleared,gcpLogs:workspace.gcpLogs,gcpLoggingStatusMessage:workspace.gcpLoggingStatusMessage};
+    case "sql":
+      return {...workspace,...cleared,gcpSqlInstances:workspace.gcpSqlInstances,gcpSqlStatusMessage:workspace.gcpSqlStatusMessage};
     case "pubsub":
       return {
         ...workspace, ...cleared,

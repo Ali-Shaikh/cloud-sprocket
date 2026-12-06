@@ -178,6 +178,7 @@ export const EXPECTED_RPC_METHODS = [
   "gcp.logging.read",
   "gcp.pubsub.publish",
   "gcp.secrets.listVersions",
+    "gcp.sql.listDatabases",
   "gcp.storage.copyObject",
   "gcp.storage.createBucket",
   "gcp.storage.deleteObject",

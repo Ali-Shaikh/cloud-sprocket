@@ -15,6 +15,13 @@ import {
 import type { WorkspaceSnapshot } from "@/types/backend";
 
 describe("gcpInventoryLoaded", () => {
+  it("loads SQL instances on demand and preserves failed-list retry semantics",()=>{
+    expect(gcpInventoryScopeForTab("gcp-sql")).toBe("sql");
+    const workspace={gcpSqlInstances:[]} as unknown as WorkspaceSnapshot;
+    expect(shouldFetchGcpInventory(workspace,"sql",false)).toBe(true);
+    const failed=markGcpInventoryFetchError(workspace,"sql","Could not list instances");expect(failed.gcpSqlStatusMessage).toBe("Could not list instances");
+    expect(shouldFetchGcpInventory(failed,"sql",false)).toBe(false);expect(shouldFetchGcpInventory(failed,"sql",false,true)).toBe(true);
+  });
   it("loads project log names on demand and preserves failed-list retry semantics",()=>{
     expect(gcpInventoryScopeForTab("gcp-logging")).toBe("logs");
     const workspace={gcpLogs:[]} as unknown as WorkspaceSnapshot;

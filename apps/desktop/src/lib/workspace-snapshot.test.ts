@@ -419,6 +419,11 @@ describe("formatBackendError", () => {
 });
 
 describe("mergeGcpInventoryScope", () => {
+  it("merges SQL inventory without replacing loaded Storage or log names",()=>{
+    const current=normaliseWorkspaceSnapshot({gcpStorageBuckets:[{name:"keep"}],gcpLogs:[{name:"projects/demo/logs/app",shortName:"app"}],gcpInventory:{gcs:{loaded:true},logs:{loaded:true}}});
+    const incoming=normaliseWorkspaceSnapshot({gcpSqlInstances:[{name:"db",projectId:"demo",databaseVersion:"POSTGRES_17",state:"RUNNABLE",region:"us-central1",tier:"db-custom-2-7680",availabilityType:"ZONAL"}],gcpInventory:{sql:{loaded:true}}});
+    const merged=mergeGcpInventoryScope(current,incoming,"sql");expect(merged.gcpSqlInstances).toEqual(incoming.gcpSqlInstances);expect(merged.gcpLogs).toEqual(current.gcpLogs);expect(merged.gcpStorageBuckets).toEqual(current.gcpStorageBuckets);expect(merged.gcpInventory).toEqual({...current.gcpInventory,sql:{loaded:true}});
+  });
   it("merges log names without losing Storage or Secret Manager metadata",()=>{
     const current=normaliseWorkspaceSnapshot({gcpStorageBuckets:[{name:"keep"}],gcpSecrets:[{name:"projects/demo/secrets/keep",shortName:"keep",replication:"Automatic",locations:[]}],gcpInventory:{gcs:{loaded:true},secrets:{loaded:true}}});
     const incoming=normaliseWorkspaceSnapshot({gcpLogs:[{name:"projects/demo/logs/app",shortName:"app"}],gcpLoggingStatusMessage:"Loaded logs",gcpInventory:{logs:{loaded:true}}});

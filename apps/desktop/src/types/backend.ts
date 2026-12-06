@@ -329,6 +329,33 @@ export interface GcpGkeCluster {
   summary?: string;
 }
 
+export interface GcpSqlInstance {
+  name: string;
+  projectId: string;
+  databaseVersion: string;
+  state: string;
+  region: string;
+  tier: string;
+  availabilityType: string;
+  diskSizeGb?: string;
+  diskType?: string;
+  storageAutoResize?: boolean;
+  connectionName?: string;
+}
+
+export interface GcpSqlDatabase {
+  name: string;
+  charset?: string;
+  collation?: string;
+  compatibilityLevel?: number;
+  recoveryModel?: string;
+}
+
+export interface GcpSqlDatabasesResult {
+  instanceName: string;
+  databases: GcpSqlDatabase[];
+}
+
 export interface GcpLog { name: string; shortName: string }
 
 export interface GcpLogEntry {
@@ -1359,6 +1386,8 @@ export interface WorkspaceSnapshot {
   /** Present after GCP GKE enrichment; omit in fixtures/mocks. */
   gcpGkeClusters?: GcpGkeCluster[];
   gcpGkeNodePools?: GcpGkeNodePool[];
+  gcpSqlInstances?: GcpSqlInstance[];
+  gcpSqlStatusMessage?: string;
   gcpLogs?: GcpLog[];
   gcpLoggingStatusMessage?: string;
   gcpSecrets?: GcpSecret[];

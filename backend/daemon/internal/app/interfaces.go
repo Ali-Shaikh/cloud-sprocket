@@ -256,6 +256,12 @@ type GcpFunctionsInventory interface {
 	CallFunction(ctx context.Context, profile models.ProfileSummary, name string, region string, generation string, data string) (models.GcpCloudFunctionInvokeResult, error)
 }
 
+// GcpSqlInventory lists instance and database metadata through gcloud.
+type GcpSqlInventory interface {
+	ListSqlInstances(context.Context, models.ProfileSummary) ([]models.GcpSqlInstance, error)
+	ListSqlDatabases(context.Context, models.ProfileSummary, string) ([]models.GcpSqlDatabase, error)
+}
+
 // GcpLoggingInventory lists project log names and reads bounded recent entries.
 type GcpLoggingInventory interface {
 	ListLogs(context.Context, models.ProfileSummary) ([]models.GcpLog, error)

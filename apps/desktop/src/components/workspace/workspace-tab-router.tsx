@@ -16,6 +16,7 @@ import type {
   GcpPubsubPublishResult,
   GcpSecretVersionsResult,
   GcpLogEntriesResult,
+  GcpSqlDatabasesResult,
   WorkspaceSnapshot,
 } from "@/types/backend";
 import ConnectView from "@/views/ConnectView";
@@ -40,6 +41,7 @@ import {
   GcpPubsubView,
   GcpSecretsView,
   GcpLoggingView,
+  GcpSqlView,
 } from "@/views/workspace/lazy-views";
 import SettingsView from "@/views/SettingsView";
 import { AwsWorkspaceTabs, AWS_TAB_IDS } from "./aws-workspace-tabs";
@@ -414,6 +416,17 @@ export function WorkspaceTabRouter(props: WorkspaceTabRouterProps): ReactNode {
         }
       />
     );
+  }
+
+  if (session.isLocked && activeWorkspaceTabId === "gcp-sql") {
+    const profileId=activeWorkspace.profile?.profileId??"";
+    const projectId=activeWorkspace.profile?.attributes.find((field)=>field.label.toLowerCase()==="project")?.value??"";
+    return <GcpSqlView
+      key={JSON.stringify([profileId,projectId,props.gcpInventoryRefreshToken??0,props.gcpInventoryLoading??false])}
+      workspace={activeWorkspace} inventoryLoading={props.gcpInventoryLoading}
+      onRefresh={()=>{void refreshDiscovery();}}
+      onListDatabases={(instanceName)=>backendRequest<GcpSqlDatabasesResult>("gcp.sql.listDatabases",{profileId,projectId,instanceName})}
+    />;
   }
 
   if (session.isLocked && activeWorkspaceTabId === "gcp-logging") {

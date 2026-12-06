@@ -21,6 +21,21 @@ async function lockGcpWorkspace(): Promise<SessionSnapshot> {
 }
 
 describe("backend mock GCP multi-cloud smoke", () => {
+  it("lists Cloud SQL metadata in read mode and probes disabled instances without database reads",async()=>{
+    await lockGcpWorkspace();
+    const inventory=await backendRequest<WorkspaceSnapshot>("gcp.inventory.get",{scope:"sql"});
+    expect(inventory.gcpInventory).toEqual({sql:{loaded:true}});expect(inventory.gcpStorageBuckets).toEqual([]);
+    const request={profileId:"default",projectId:"platform-project",instanceName:inventory.gcpSqlInstances![0].name};
+    const result=await backendRequest<{instanceName:string;databases:{name:string}[]}>("gcp.sql.listDatabases",request);
+    expect(result.instanceName).toBe(request.instanceName);expect(result.databases[0].name).toBe("app");
+    await expect(backendRequest("gcp.sql.listDatabases",{...request,projectId:"other"})).rejects.toThrow(/project changed/i);
+    await expect(backendRequest("gcp.sql.listDatabases",{...request,instanceName:"other"})).rejects.toThrow(/no longer/i);
+    await backendRequest("preferences.update",{disabledProviders:[],disabledServices:{gcp:["gcp-sql"]}});
+    const hidden=await backendRequest<{hits:{serviceId:string;resourceCount:number}[]}>("preferences.hiddenResources.get");
+    expect(hidden.hits).toContainEqual(expect.objectContaining({serviceId:"gcp-sql",resourceCount:1}));
+    await expect(backendRequest("gcp.sql.listDatabases",request)).rejects.toThrow(/disabled/i);
+    await backendRequest("preferences.update",{disabledProviders:[],disabledServices:{}});
+  });
   it("reads project logs explicitly in read mode without caching payloads or diagnostics",async()=>{
     await lockGcpWorkspace();
     const inventory=await backendRequest<WorkspaceSnapshot>("gcp.inventory.get",{scope:"logs"});
@@ -96,6 +111,7 @@ describe("backend mock GCP multi-cloud smoke", () => {
       "gcp-pubsub",
       "gcp-secret-manager",
       "gcp-logging",
+      "gcp-sql",
     ];
     for (const tabId of liveServiceIds) {
       const tab = session.workspaceTabs.find((entry: WorkspaceTab) => entry.tabId === tabId);

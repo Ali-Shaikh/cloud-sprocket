@@ -10,6 +10,7 @@ import (
 
 // registerGcpHandlers registers GCP inventory and operator methods.
 func (s *Service) registerGcpHandlers(m *handlerRegistry) {
+	m.register("gcp.sql.listDatabases", s.handleGcpSqlDatabases)
 	m.register("gcp.logging.read", s.handleGcpLoggingRead)
 	m.register("gcp.secrets.listVersions", s.handleGcpSecretVersions)
 	m.register("gcp.pubsub.publish", s.handleGcpPubsubPublish)
