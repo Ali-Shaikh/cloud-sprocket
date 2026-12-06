@@ -352,6 +352,24 @@ func TestDeploymentApplyRequiresAndAuditsPolicyOverride(t *testing.T) {
 	if notifier.count("log.appended") == 0 {
 		t.Fatal("expected policy override to append an activity log event")
 	}
+	// The override event must retain its planned status after the apply worker
+	// has finished, rather than sharing the worker's mutable deployment.
+	notifier.mu.Lock()
+	var overrideStatus deploy.Status
+	for _, event := range notifier.events {
+		if event.method != "deployment.changed" {
+			continue
+		}
+		deployment, ok := event.payload.(*deploy.Deployment)
+		if ok && deployment.ID == planned.ID && deployment.Policy != nil && deployment.Policy.HasValidOverride() {
+			overrideStatus = deployment.Status
+			break
+		}
+	}
+	notifier.mu.Unlock()
+	if overrideStatus != deploy.StatusPlanned {
+		t.Fatalf("policy override notification changed after apply: got %q, want %q", overrideStatus, deploy.StatusPlanned)
+	}
 }
 
 func TestDeploymentPlanFailureMarksFailed(t *testing.T) {
