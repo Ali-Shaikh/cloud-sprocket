@@ -367,7 +367,9 @@ func (s *Service) authorisePolicyApply(ctx context.Context, deployment *deploy.D
 		if err := notifier.Notify("log.appended", entry); err != nil {
 			log.Printf("deployments: policy override activity notification failed for %s: %v", deployment.ID, err)
 		}
-		_ = notifier.Notify("deployment.changed", deployment)
+		// Keep the accepted override event stable while the apply worker advances.
+		snapshot := *deployment
+		_ = notifier.Notify("deployment.changed", &snapshot)
 	}
 	return nil
 }

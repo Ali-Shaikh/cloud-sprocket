@@ -13,6 +13,10 @@ Installers for every release are published on the
 
 - Cloud SQL lists instance configuration and on-demand database metadata for the open Google Cloud project, including engine, state, region, tier, availability and storage details. It does not open database connections or retrieve credentials.
 
+### Fixed
+
+- Policy-override notifications retain their original deployment status while apply progresses, removing a race between event listeners and the apply worker.
+
 ## [0.9.28] - 2026-12-06
 
 ### Added
