@@ -2,10 +2,10 @@
 
 **Last updated:** 6 December 2026
 
-**Latest release:** [v0.9.28](https://github.com/Ali-Shaikh/cloud-sprocket/releases/tag/v0.9.28)
-**Recent releases:** v0.9.28 (Cloud Logging recent-entry reads), v0.9.27 (global Secret Manager metadata), v0.9.26 (Pub/Sub inventory and publishing), v0.9.25 (Tauri dependency security updates)
+**Latest release:** [v0.9.29](https://github.com/Ali-Shaikh/cloud-sprocket/releases/tag/v0.9.29)
+**Recent releases:** v0.9.29 (Cloud SQL metadata), v0.9.28 (Cloud Logging recent-entry reads), v0.9.27 (global Secret Manager metadata), v0.9.26 (Pub/Sub inventory and publishing)
 
-**Post-v0.9.28 on `dev` (not yet released):** Cloud SQL instance and on-demand database metadata.
+**Post-v0.9.29 on `dev` (not yet released):** None.
 
 CloudSprocket is a local-first desktop cloud workbench: React + TypeScript + Tauri v2 + Go sidecar. The PySide6 legacy app was removed in PR #67. The Tauri rewrite is the active product. The app is labelled **Developer Preview** (not production-ready).
 
