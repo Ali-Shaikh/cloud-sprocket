@@ -9,6 +9,10 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+### Added
+
+- Cloud SQL lists instance configuration and on-demand database metadata for the open Google Cloud project, including engine, state, region, tier, availability and storage details. It does not open database connections or retrieve credentials.
+
 ## [0.9.28] - 2026-12-06
 
 ### Added

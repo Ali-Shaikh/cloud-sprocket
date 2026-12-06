@@ -5,7 +5,7 @@
 **Latest release:** [v0.9.28](https://github.com/Ali-Shaikh/cloud-sprocket/releases/tag/v0.9.28)
 **Recent releases:** v0.9.28 (Cloud Logging recent-entry reads), v0.9.27 (global Secret Manager metadata), v0.9.26 (Pub/Sub inventory and publishing), v0.9.25 (Tauri dependency security updates)
 
-**Post-v0.9.28 on `dev` (not yet released):** None.
+**Post-v0.9.28 on `dev` (not yet released):** Cloud SQL instance and on-demand database metadata.
 
 CloudSprocket is a local-first desktop cloud workbench: React + TypeScript + Tauri v2 + Go sidecar. The PySide6 legacy app was removed in PR #67. The Tauri rewrite is the active product. The app is labelled **Developer Preview** (not production-ready).
 
@@ -65,7 +65,7 @@ Recent highlights: WAF workbench, Log Analytics, PostgreSQL Flexible Server star
 
 ### GCP (live via gcloud CLI)
 
-Seven live service tabs:
+Eight live service tabs:
 
 | Service | Operations |
 |---------|------------|
@@ -76,6 +76,7 @@ Seven live service tabs:
 | Pub/Sub | List topics and subscriptions, publish UTF-8 text after confirmation |
 | Secret Manager | List global secret metadata, replication locations and version states |
 | Cloud Logging | List project log names, read recent entries by time window and minimum severity |
+| Cloud SQL | List instance configuration and selected-instance database metadata |
 
 Write mutations gated by per-session `gcpWriteModeEnabled`. Profile discovery and overview remain available.
 
@@ -110,7 +111,7 @@ F-028 desktop providers and F-029 daemon domain extraction for the planned phase
 | Cosmos SQL query panel (Step 6 remainder) | Done in v0.9.15 |
 | Broader AWS write ops on inventory-only tabs (API GW, CFN, etc.) | Low priority; inventory-first by design |
 | Service enablement Phase 4 onboarding wizard | v0.9.x polish |
-| Deeper GCP workspace (Cloud SQL, IAM; SDK path undecided) | Next service slices; v0.10 scope decision |
+| Deeper GCP workspace (IAM; SDK path undecided) | Next service slices; v0.10 scope decision |
 | Legacy AWS: Who Am I, SSO login/logout UI, open-config folder | Breadth vs polish |
 | Performance Phase 4 (partial snapshots, push events) | v0.10 stabilisation |
 | Upstream Rust advisory warnings | Four maintenance trackers: #435, #436, #437, #444; require upstream fixes or dependency migrations |

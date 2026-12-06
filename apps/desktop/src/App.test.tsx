@@ -17,6 +17,7 @@ import type {
   SessionSnapshot,
   GcpSecretVersionsResult,
   GcpLogEntriesResult,
+  GcpSqlDatabasesResult,
   WorkspaceSnapshot,
 } from "./types/backend";
 
@@ -98,6 +99,7 @@ let logFixtures: ActivityLogEntry[];
 let workspaceFixture: WorkspaceSnapshot;
 let secretVersionsResponse: Promise<GcpSecretVersionsResult> | undefined;
 let loggingReadResponse: Promise<GcpLogEntriesResult> | undefined;
+let sqlDatabasesResponse: Promise<GcpSqlDatabasesResult> | undefined;
 let s3PrefixDelays: Map<string, number>;
 let backendEventHandlers: Record<string, (payload: unknown) => void>;
 let emulatorStartParams: Record<string, unknown> | undefined;
@@ -266,12 +268,17 @@ vi.mock("./lib/backend", () => ({
           ],
           azureStorageStatusMessage: "Loaded 1 storage account after refresh.",
         };
+      case "gcp.sql.listDatabases":
+        return sqlDatabasesResponse??{instanceName:String(params?.instanceName),databases:[{name:"app-data",charset:"UTF8"}]};
       case "gcp.logging.read":
         return loggingReadResponse??{logName:String(params?.logName),entries:[{timestamp:"2026-12-06T00:00:00Z",severity:"INFO",resourceType:"global",payloadType:"Text",payload:"current-log-content",payloadTruncated:false}],fromTime:"from",toTime:"to",limit:100,hasMore:false};
       case "gcp.secrets.listVersions":
         return secretVersionsResponse ?? { secretName: String(params?.secretName), versions: [{ name: `${params?.secretName}/versions/1`, version: "1", state: "ENABLED" }] };
       case "gcp.inventory.get": {
         const scope = String(params?.scope ?? "");
+        if(scope==="sql"){
+          return {...workspaceFixture,gcpSqlInstances:[{name:"platform-db",projectId:"platform-prod",databaseVersion:"POSTGRES_17",state:"RUNNABLE",region:"europe-west1",tier:"db-custom-2-7680",availabilityType:"REGIONAL"}],gcpInventory:{sql:{loaded:true}},gcpStorageBuckets:[],gcpLogs:[],gcpSecrets:[]};
+        }
         if (scope === "logs") {
           return {...workspaceFixture,gcpLogs:[{name:"projects/platform-prod/logs/application",shortName:"application"}],gcpInventory:{logs:{loaded:true}},gcpStorageBuckets:[],gcpSecrets:[],gcpComputeInstances:[],gcpFunctions:[],gcpGkeClusters:[]};
         }
@@ -715,6 +722,7 @@ describe("App", () => {
     __resetNotifications();
     secretVersionsResponse = undefined;
     loggingReadResponse=undefined;
+    sqlDatabasesResponse=undefined;
     window.localStorage.setItem(ONBOARDING_COMPLETED_KEY, "true");
     sessionFixture = {
       currentProviderId: "aws",
@@ -2934,6 +2942,28 @@ describe("App", () => {
     await act(async()=>{fireEvent.click(gcpNav.getByRole("button",{name:/Cloud Storage/}));});
     expect(await screen.findByText("platform-artifacts")).toBeInTheDocument();
   }, 15000);
+
+  it("loads SQL metadata on demand, retains Storage and discards pending databases on top-bar refresh",async()=>{
+    const provider:ProviderSummary={providerId:"gcp",label:"GCP",state:"configured",summary:"gcloud",profileCount:1,commandPath:"gcloud",locations:[]};
+    const profile:ProfileSummary={providerId:"gcp",profileId:"default",displayName:"default",summary:"gcloud",sourcePaths:[],attributes:[{label:"Project",value:"platform-prod"}],authMethods:[{method:"cli",label:"CLI",summary:"gcloud",available:true}]};
+    sessionFixture={...sessionFixture,currentProviderId:"gcp",selectedProfileId:"default",selectedAuthMethod:"cli",isLocked:true,lockedProviderId:"gcp",lockedProfileId:"default",lockedAuthMethod:"cli",workspaceTabs:[{tabId:"overview",label:"Overview",summary:"Overview",detail:"Overview"},{tabId:"gcp-storage",label:"Cloud Storage",summary:"Buckets",detail:"Storage"},{tabId:"gcp-sql",label:"Cloud SQL",summary:"Instances",detail:"Metadata"}]};
+    workspaceFixture={...workspaceFixture,provider,profile,authMethod:"cli",gcpStorageBuckets:[{name:"already-loaded"}],gcpSqlInstances:[],gcpInventory:{gcs:{loaded:true}}};
+    render(<AppProviders><App/></AppProviders>);
+    await screen.findByRole("heading",{name:/GCP/});
+    const nav=within(document.querySelector('[data-slot="context-nav"]') as HTMLElement);
+    fireEvent.click(nav.getByRole("button",{name:/Cloud SQL/}));await screen.findByText("platform-db");
+    expect(vi.mocked(backendRequest).mock.calls.filter(([method])=>method==="gcp.sql.listDatabases")).toHaveLength(0);
+    fireEvent.click(screen.getByText("platform-db"));await screen.findByText("app-data");
+    expect(vi.mocked(backendRequest)).toHaveBeenCalledWith("gcp.sql.listDatabases",{profileId:"default",projectId:"platform-prod",instanceName:"platform-db"});
+    fireEvent.click(nav.getByRole("button",{name:/Cloud Storage/}));await screen.findByText("already-loaded");
+    fireEvent.click(nav.getByRole("button",{name:/Cloud SQL/}));await screen.findByText("platform-db");fireEvent.click(screen.getByText("platform-db"));await screen.findByText("app-data");
+    let finish!:(value:GcpSqlDatabasesResult)=>void;sqlDatabasesResponse=new Promise((resolve)=>{finish=resolve;});
+    fireEvent.click(screen.getByRole("button",{name:"Reload databases"}));fireEvent.click(screen.getByLabelText("Refresh",{selector:"button"}));
+    await screen.findByText("Select an instance to list database metadata.");
+    await act(async()=>{backendEventHandlers["job.updated"]?.({jobId:"job-1",kind:"discovery.refresh",label:"Discovery refresh",status:"completed",message:"Done",result:{...workspaceFixture,gcpSqlInstances:[],gcpStorageBuckets:[],gcpInventory:undefined}});});
+    await waitFor(()=>expect(vi.mocked(backendRequest).mock.calls.filter(([method,params])=>method==="gcp.inventory.get"&&params?.scope==="sql")).toHaveLength(2));
+    await screen.findByText("platform-db");await act(async()=>{finish({instanceName:"platform-db",databases:[{name:"stale-database"}]});});expect(screen.queryByText("stale-database")).not.toBeInTheDocument();
+  },15000);
 
   it("refetches an open GCP tab after Refresh Discovery clears loaded rows", async () => {
     const gcpProvider: ProviderSummary = {

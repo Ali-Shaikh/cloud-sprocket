@@ -348,6 +348,13 @@ func gcpServiceCatalog() []serviceCatalogEntry {
 			InventoryScope: "gke",
 		},
 		{
+			ProviderID: "gcp", ServiceID: "gcp-sql", Label: "Cloud SQL",
+			Summary:  "Instance and database metadata via gcloud.",
+			Detail:   "Browse Cloud SQL instances and database metadata without connecting to a database or retrieving credentials.",
+			Category: workspaceTabCategoryService, Domain: serviceDomainDatabase,
+			InventoryScope: "sql",
+		},
+		{
 			ProviderID: "gcp", ServiceID: "gcp-logging", Label: "Cloud Logging",
 			Summary:  "Project logs and recent entries via gcloud.",
 			Detail:   "Discover project log names and explicitly read bounded recent entries by time window and severity.",
