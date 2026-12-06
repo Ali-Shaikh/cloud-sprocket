@@ -2156,6 +2156,10 @@ func TestUnlockNotBlockedBySlowWorkspaceFetch(t *testing.T) {
 	}
 	defer dataStore.Close()
 
+	probe := heldDockerRuntime{
+		started: make(chan struct{}),
+		release: make(chan struct{}),
+	}
 	service := New(
 		settings,
 		dataStore,
@@ -2184,26 +2188,39 @@ func TestUnlockNotBlockedBySlowWorkspaceFetch(t *testing.T) {
 		&stubLogsInventory{},
 		&stubIAMInventory{},
 		stubAzureInventory{},
-		blockingDockerRuntime{},
+		probe,
 	)
 
 	if _, err := service.Handle(context.Background(), "session.lock", nil, nil); err != nil {
 		t.Fatalf("expected session.lock to succeed, got %v", err)
 	}
 
-	// workspace.get is slow because the Docker probe blocks for the full timeout.
-	wsDone := make(chan struct{})
+	// Hold the probe until unlock returns, independently of runner speed or the
+	// production probe timeout. A mutex held across probing must fail this test.
+	wsDone := make(chan error, 1)
 	go func() {
-		_, _ = service.Handle(context.Background(), "workspace.get", nil, nil)
-		close(wsDone)
+		_, err := service.Handle(context.Background(), "workspace.get", nil, nil)
+		wsDone <- err
+	}()
+	defer func() {
+		close(probe.release)
+		select {
+		case err := <-wsDone:
+			if err != nil {
+				t.Errorf("workspace.get after releasing probe: %v", err)
+			}
+		case <-time.After(30 * time.Second):
+			t.Error("workspace.get did not finish after releasing the Docker probe")
+		}
 	}()
 
-	// Let the workspace fetch get past the brief locked section and into its
-	// lock-free Docker probe.
-	time.Sleep(250 * time.Millisecond)
+	select {
+	case <-probe.started:
+	case <-time.After(30 * time.Second):
+		t.Fatal("workspace.get did not enter the Docker probe")
+	}
 
 	unlockDone := make(chan error, 1)
-	start := time.Now()
 	go func() {
 		_, err := service.Handle(context.Background(), "session.unlock", nil, nil)
 		unlockDone <- err
@@ -2214,15 +2231,21 @@ func TestUnlockNotBlockedBySlowWorkspaceFetch(t *testing.T) {
 		if err != nil {
 			t.Fatalf("expected session.unlock to succeed, got %v", err)
 		}
-		// Unlock must finish well under a full Docker probe (3s). Half-probe
-		// (1.5s) flakes on loaded Windows CI runners; two-thirds still proves
-		// unlock is not serialised behind the slow workspace fetch.
-		if elapsed := time.Since(start); elapsed > (appruntime.DockerProbeTimeout*2)/3 {
-			t.Fatalf("session.unlock took %v; it is blocked behind the slow workspace fetch", elapsed)
-		}
-	case <-time.After(appruntime.DockerProbeTimeout + 2*time.Second):
+	case <-time.After(30 * time.Second):
 		t.Fatalf("session.unlock is starved while workspace.get holds the lock during Docker probing")
 	}
+}
 
-	<-wsDone
+// heldDockerRuntime deliberately waits for the test's release signal even if
+// its context expires, so probe completion cannot hide a shared-mutex regression.
+type heldDockerRuntime struct {
+	stubDockerRuntime
+	started chan struct{}
+	release chan struct{}
+}
+
+func (runtime heldDockerRuntime) Snapshot(context.Context) (models.DockerRuntimeSnapshot, error) {
+	close(runtime.started)
+	<-runtime.release
+	return models.DockerRuntimeSnapshot{}, nil
 }
