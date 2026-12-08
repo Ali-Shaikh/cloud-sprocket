@@ -82,3 +82,8 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           working-directory: apps/desktop/src-tauri
+
+      # Scheduled audit-check runs report issues without failing the job.
+      # Enforce the cargo-audit exit status for every workflow trigger as well.
+      - name: Enforce Rust vulnerability gate
+        run: cargo audit --file apps/desktop/src-tauri/Cargo.lock
