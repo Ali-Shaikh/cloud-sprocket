@@ -9,6 +9,11 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+### Security
+
+- Updated serde_json to 1.0.157 to fix JSON validation bypass, stack overflow and invalid UTF-8 error messages (RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659).
+- Rust dependency vulnerabilities now fail scheduled security workflows as well as producing advisory reports.
+
 ## [0.9.29] - 2026-12-06
 
 ### Added

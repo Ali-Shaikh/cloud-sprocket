@@ -16,7 +16,7 @@ This file is generated. Regenerate after dependency changes with:
 pnpm --dir apps/desktop run generate:notices
 ```
 
-Generated: 2026-12-02
+Generated: 2026-12-08
 
 ## Desktop frontend (87 npm packages)
 
@@ -1133,7 +1133,7 @@ Crates compiled into the Tauri shell for the release targets: x86_64-pc-windows-
 - **serde_core** 1.0.229
 - **serde_derive** 1.0.229
 - **serde_derive_internals** 0.29.1
-- **serde_json** 1.0.151
+- **serde_json** 1.0.157
 - **serde_repr** 0.1.20
 - **serde_spanned** 1.1.1  
   Copyright (c) Individual contributors
