@@ -9,6 +9,8 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+## [0.9.30] - 2026-12-08
+
 ### Security
 
 - Updated serde_json to 1.0.157 to fix JSON validation bypass, stack overflow and invalid UTF-8 error messages (RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659).
@@ -1601,7 +1603,8 @@ Initial public release.
 - Lockable workspace flow and session landing page
 - Automated Windows and macOS CI builds
 
-[Unreleased]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.29...HEAD
+[Unreleased]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.30...HEAD
+[0.9.30]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.29...v0.9.30
 [0.9.29]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.28...v0.9.29
 [0.9.28]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.27...v0.9.28
 [0.9.27]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.26...v0.9.27
