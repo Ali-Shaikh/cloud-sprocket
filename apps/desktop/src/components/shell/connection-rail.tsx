@@ -3,6 +3,7 @@
 
 import { Code2, Plus, Rocket, Server } from "lucide-react";
 
+import brandMark from "../../../src-tauri/icons/64x64.png";
 import { cn } from "@/lib/utils";
 import { PROVIDER_ACCENTS, ProviderIcon } from "@/components/provider-icon";
 import type { Status } from "@/components/status-dot";
@@ -40,9 +41,7 @@ function ConnectionRail({
       className="flex h-full flex-col items-center gap-1.5 bg-rail py-3"
     >
       <TooltipProvider>
-        <div className="mb-2 grid size-10 place-items-center rounded-[11px] bg-gradient-to-br from-primary to-purple-500 text-[15px] font-extrabold text-white shadow-md">
-          CS
-        </div>
+        <img src={brandMark} alt="CloudSprocket" className="mb-2 size-10 rounded-xl shadow-md" />
 
         {connections.map((c) => {
           const active = c.id === activeId;
@@ -121,13 +120,13 @@ function ConnectionRail({
                           ? "bg-destructive"
                           : c.alertBadge.status === "warning"
                             ? "bg-[color:var(--warning)] text-black"
-                            : "bg-primary",
+                            : "bg-primary text-primary-foreground",
                       )}
                     >
                       {c.alertBadge.text}
                     </span>
                   ) : c.profileBadge ? (
-                    <span className="absolute -right-0.5 -top-0.5 grid min-w-[14px] place-items-center rounded-full border-2 border-rail bg-primary px-[3px] text-[8px] font-bold leading-none text-white">
+                    <span className="absolute -right-0.5 -top-0.5 grid min-w-[14px] place-items-center rounded-full border-2 border-rail bg-primary px-1 py-0.5 text-[10px] font-bold leading-none text-primary-foreground">
                       {c.profileBadge}
                     </span>
                   ) : null}

@@ -9,6 +9,16 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+### Added
+
+- Browse GCP IAM service accounts in read-only mode. Filter by status, copy email addresses and check stable IDs without requesting keys or changing permissions.
+- Find a service or tool in the sidebar, including inside collapsed groups. Press Enter to open a match or Escape to clear the filter.
+
+### Changed
+
+- Setup shows detected profiles and environment checks in a more compact layout. Connect puts sign-in options and local runtime within reach and adds filtering for longer profile lists.
+- Overview shows the current target, write state and enabled services. Filter inventory by load status and jump to a service or resource. Reported list failures no longer appear as zero resources.
+
 ## [0.9.30] - 2026-12-08
 
 ### Security

@@ -8,6 +8,12 @@ import { applyDeferredNavCount } from "./use-app-shell-navigation";
 describe("applyDeferredNavCount", () => {
   const base = { id: "azure-storage", label: "Storage", count: 0 };
 
+  it("hides inaccurate counts after a failed or unavailable list", () => {
+    expect(applyDeferredNavCount(base, {
+      loaded: false, unavailable: true, active: false, loading: false,
+    })).toEqual({ ...base, count: undefined, countUnavailable: true });
+  });
+
   it("keeps the count when inventory is already loaded", () => {
     expect(
       applyDeferredNavCount({ ...base, count: 3 }, { loaded: true, active: false, loading: false }),

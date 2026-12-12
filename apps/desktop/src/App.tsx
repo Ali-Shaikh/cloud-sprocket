@@ -1761,6 +1761,7 @@ export default function App() {
         }
         nav={
           <ContextNav
+            key={JSON.stringify([session.lockedProviderId, session.lockedProfileId, navConnection.name])}
             connection={navConnection}
             groups={navGroups}
             activeItemId={activeNavItemId}
