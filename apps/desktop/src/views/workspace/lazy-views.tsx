@@ -41,6 +41,7 @@ export const GcpStorageView = lazy(() => import("./GcpStorageView"));
 export const GcpComputeView = lazy(() => import("./GcpComputeView"));
 export const GcpFunctionsView = lazy(() => import("./GcpFunctionsView"));
 export const GcpGkeView = lazy(() => import("./GcpGkeView"));
+export const GcpIamView = lazy(() => import("./GcpIamView"));
 export const GcpSqlView=lazy(()=>import("./GcpSqlView"));
 export const GcpLoggingView=lazy(()=>import("./GcpLoggingView"));
 export const GcpSecretsView = lazy(() => import("./GcpSecretsView"));

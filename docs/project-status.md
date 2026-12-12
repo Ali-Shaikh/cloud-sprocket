@@ -1,17 +1,19 @@
 # CloudSprocket project status
 
-**Last updated:** 8 December 2026
+**Last updated:** 13 December 2026
 
 **Latest release:** [v0.9.30](https://github.com/Ali-Shaikh/cloud-sprocket/releases/tag/v0.9.30)
 **Recent releases:** v0.9.30 (JSON dependency security fixes), v0.9.29 (Cloud SQL metadata), v0.9.28 (Cloud Logging recent-entry reads), v0.9.27 (global Secret Manager metadata)
 
-**Post-v0.9.30 on `dev` (not yet released):** None.
+**Post-v0.9.30 on `dev` (not yet released):** Workspace navigation, setup and inventory redesign plus read-only IAM service accounts.
 
 CloudSprocket is a local-first desktop cloud workbench: React + TypeScript + Tauri v2 + Go sidecar. The PySide6 legacy app was removed in PR #67. The Tauri rewrite is the active product. The app is labelled **Developer Preview** (not production-ready).
 
 ---
 
 ## Done
+
+The [workspace design review](workspace-design.md) covers first run, profile discovery, service navigation, inventory status and follow-up usability checks.
 
 ### Core platform
 
@@ -65,7 +67,7 @@ Recent highlights: WAF workbench, Log Analytics, PostgreSQL Flexible Server star
 
 ### GCP (live via gcloud CLI)
 
-Eight live service tabs:
+Nine live service tabs:
 
 | Service | Operations |
 |---------|------------|
@@ -77,6 +79,7 @@ Eight live service tabs:
 | Secret Manager | List global secret metadata, replication locations and version states |
 | Cloud Logging | List project log names, read recent entries by time window and minimum severity |
 | Cloud SQL | List instance configuration and selected-instance database metadata |
+| [IAM](gcp-iam.md) | Inspect project service accounts, filter by status and copy email addresses |
 
 Write mutations gated by per-session `gcpWriteModeEnabled`. Profile discovery and overview remain available.
 
@@ -111,7 +114,7 @@ F-028 desktop providers and F-029 daemon domain extraction for the planned phase
 | Cosmos SQL query panel (Step 6 remainder) | Done in v0.9.15 |
 | Broader AWS write ops on inventory-only tabs (API GW, CFN, etc.) | Low priority; inventory-first by design |
 | Service enablement Phase 4 onboarding wizard | v0.9.x polish |
-| Deeper GCP workspace (IAM; SDK path undecided) | Next service slices; v0.10 scope decision |
+| Deeper GCP workspace (conditional project policies and SDK path undecided) | Next service slices; v0.10 scope decision |
 | Legacy AWS: Who Am I, SSO login/logout UI, open-config folder | Breadth vs polish |
 | Performance Phase 4 (partial snapshots, push events) | v0.10 stabilisation |
 | Upstream Rust advisory warnings | Four maintenance trackers: #435, #436, #437, #444; require upstream fixes or dependency migrations |

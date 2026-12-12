@@ -75,6 +75,7 @@ func main() {
 		GcpSecrets:     gcpadapter.NewInventory(settings),
 		GcpLogging:     gcpadapter.NewInventory(settings),
 		GcpSql:         gcpadapter.NewInventory(settings),
+		GcpIam:         gcpadapter.NewInventory(settings),
 		Docker:         dockerruntime.New(settings),
 		// LocalStack and AzureRuntime left nil so NewFromDeps applies defaults.
 	})

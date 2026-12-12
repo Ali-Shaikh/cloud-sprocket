@@ -162,6 +162,7 @@ export const emptyWorkspace: WorkspaceSnapshot = {
   gcpFunctions: [],
   gcpGkeClusters: [],
   gcpGkeNodePools: [],
+  gcpServiceAccounts: [],
   gcpSqlInstances: [],
   gcpLogs: [],
   gcpSecrets: [],
@@ -889,7 +890,7 @@ function mergeGcpInventoryStates(
 
 /**
  * Overlay one gcp.inventory.get snapshot onto the open workspace.
- * Replacing the whole snapshot would blank the other three GCP tabs.
+ * Replacing the whole snapshot would blank other GCP tabs.
  */
 export function mergeGcpInventoryScope(
   current: WorkspaceSnapshot,
@@ -935,6 +936,13 @@ export function mergeGcpInventoryScope(
         gcpGkeStatusMessage: normalised.gcpGkeStatusMessage,
         gcpGkeClusters: normalised.gcpGkeClusters,
         gcpGkeNodePools: normalised.gcpGkeNodePools,
+      });
+      break;
+    case "iam":
+      merged = normaliseWorkspaceSnapshot({
+        ...current,
+        gcpServiceAccounts: normalised.gcpServiceAccounts,
+        gcpIamStatusMessage: normalised.gcpIamStatusMessage,
       });
       break;
     case "sql":
@@ -1463,6 +1471,8 @@ export function normaliseWorkspaceSnapshot(snapshot: Partial<WorkspaceSnapshot> 
     gcpGkeStatusMessage: source.gcpGkeStatusMessage,
     gcpGkeClusters: normaliseArray(source.gcpGkeClusters).map(normaliseGcpGkeCluster),
     gcpGkeNodePools: normaliseArray(source.gcpGkeNodePools).map(normaliseGcpGkeNodePool),
+    gcpServiceAccounts: normaliseArray(source.gcpServiceAccounts),
+    gcpIamStatusMessage: source.gcpIamStatusMessage,
     gcpSqlInstances: normaliseArray(source.gcpSqlInstances),
     gcpSqlStatusMessage: source.gcpSqlStatusMessage,
     gcpLogs: normaliseArray(source.gcpLogs),

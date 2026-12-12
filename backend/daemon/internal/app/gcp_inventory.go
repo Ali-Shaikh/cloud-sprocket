@@ -25,6 +25,7 @@ var validGcpInventoryScopes = map[string]struct{}{
 	"secrets": {},
 	"logs":    {},
 	"sql":     {},
+	"iam":     {},
 }
 
 func normaliseGcpInventoryScope(scope string) string {
@@ -109,6 +110,8 @@ func (s *Service) enrichGcpInventoryScope(
 		s.enrichGcpGkeInventory(workspace, session, nil)
 	case "sql":
 		s.enrichGcpSqlInventory(workspace, session, nil)
+	case "iam":
+		s.enrichGcpIamInventory(workspace, nil)
 	case "logs":
 		s.enrichGcpLoggingInventory(workspace, session, nil)
 	case "secrets":

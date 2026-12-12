@@ -329,6 +329,16 @@ export interface GcpGkeCluster {
   summary?: string;
 }
 
+export interface GcpServiceAccount {
+  name: string;
+  projectId: string;
+  uniqueId: string;
+  email: string;
+  displayName?: string;
+  description?: string;
+  disabled: boolean;
+}
+
 export interface GcpSqlInstance {
   name: string;
   projectId: string;
@@ -1386,6 +1396,8 @@ export interface WorkspaceSnapshot {
   /** Present after GCP GKE enrichment; omit in fixtures/mocks. */
   gcpGkeClusters?: GcpGkeCluster[];
   gcpGkeNodePools?: GcpGkeNodePool[];
+  gcpServiceAccounts?: GcpServiceAccount[];
+  gcpIamStatusMessage?: string;
   gcpSqlInstances?: GcpSqlInstance[];
   gcpSqlStatusMessage?: string;
   gcpLogs?: GcpLog[];

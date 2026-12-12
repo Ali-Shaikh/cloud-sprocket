@@ -89,7 +89,7 @@ Legend: **Browse** = inventory and detail views · **Write** = mutating actions 
 
 | Provider | Status |
 |----------|--------|
-| GCP | Live via gcloud CLI (Storage, Compute, Functions, GKE, Pub/Sub, global Secret Manager metadata, Cloud Logging, Cloud SQL metadata). Deeper IAM and SDK path is a v0.10 decision |
+| GCP | Live via gcloud CLI (Storage, Compute, Functions, GKE, Pub/Sub, global Secret Manager metadata, Cloud Logging, Cloud SQL metadata, [IAM service accounts](docs/gcp-iam.md)). Policy inspection and a possible SDK migration remain under consideration |
 
 ## Repository layout
 
@@ -108,7 +108,7 @@ in [Policy guardrails](docs/policy-guardrails.md).
 |------|---------|
 | Node.js | 24 (Active LTS) |
 | pnpm | 11.9+ |
-| Go | 1.26.11 |
+| Go | 1.26.12 |
 | Rust | latest stable |
 
 Linux builds also need Tauri's system packages. See the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).

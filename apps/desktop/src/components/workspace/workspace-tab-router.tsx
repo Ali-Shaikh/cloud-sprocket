@@ -41,6 +41,7 @@ import {
   GcpPubsubView,
   GcpSecretsView,
   GcpLoggingView,
+  GcpIamView,
   GcpSqlView,
 } from "@/views/workspace/lazy-views";
 import SettingsView from "@/views/SettingsView";
@@ -414,6 +415,19 @@ export function WorkspaceTabRouter(props: WorkspaceTabRouterProps): ReactNode {
             },
           )
         }
+      />
+    );
+  }
+
+  if (session.isLocked && activeWorkspaceTabId === "gcp-iam") {
+    const profile = activeWorkspace.profile;
+    const project = profile?.attributes.find((field) => field.label.toLowerCase() === "project")?.value;
+    return (
+      <GcpIamView
+        key={JSON.stringify([profile?.profileId, project, props.gcpInventoryRefreshToken])}
+        workspace={activeWorkspace}
+        inventoryLoading={props.gcpInventoryLoading}
+        onRefresh={() => void refreshDiscovery()}
       />
     );
   }

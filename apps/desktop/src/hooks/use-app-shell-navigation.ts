@@ -13,9 +13,7 @@ import { orderItemsByPins, type RecentNavigationEntry } from "@/lib/navigation-r
 import type { CliSnippet } from "@/lib/resource-cli";
 import { filterResourceHits, type ResourceSearchHit } from "@/lib/resource-search";
 import { groupByServiceDomain } from "@/lib/service-domains";
-import { awsInventoryLoaded, awsInventoryScopeForTab } from "@/lib/aws-inventory";
-import { azureInventoryLoaded, azureInventoryScopeForTab } from "@/lib/azure-inventory";
-import { gcpInventoryLoaded, gcpInventoryScopeForTab } from "@/lib/gcp-inventory";
+import { buildOverviewServices } from "@/lib/service-inventory";
 import {
   authLabel,
   navItemForTab,
@@ -79,11 +77,15 @@ export function applyDeferredNavCount(
   item: NavItem,
   options: {
     loaded: boolean;
+    unavailable?: boolean;
     active: boolean;
     loading: boolean;
   },
 ): NavItem {
-  if (options.loaded) {
+  if (options.unavailable && !(options.active && options.loading)) {
+    return { ...item, count: undefined, countUnavailable: true };
+  }
+  if (options.loaded && !options.unavailable) {
     return item;
   }
   if (options.active && options.loading) {
@@ -322,44 +324,30 @@ export function useAppShellNavigation(params: UseAppShellNavigationParams) {
       }
       return "service";
     };
+    const summaries = new Map(
+      buildOverviewServices(session.lockedProviderId ?? "", workspace, session.workspaceTabs)
+        .map((service) => [service.tabId, service]),
+    );
+    const inventoryLoading = session.lockedProviderId === "azure"
+      ? azureServiceInventoryLoading
+      : session.lockedProviderId === "gcp" ? gcpServiceInventoryLoading : awsServiceInventoryLoading;
     const entries = session.workspaceTabs
-      // Local Runtime lives on the left rail (and command palette), not inside
-      // the AWS/Azure/GCP service sidebar — that double entry felt awkward.
       .filter((tab) => tab.tabId !== "virtualisation")
       .map((tab) => {
-      let item = navItemForTab(tab, workspace);
-      if (countsPending && item.count != null) {
-        item = { ...item, count: undefined, countLoading: true };
-      } else if (session.lockedProviderId === "azure") {
-        const scope = azureInventoryScopeForTab(tab.tabId);
-        if (scope) {
-          item = applyDeferredNavCount(item, {
-            loaded: azureInventoryLoaded(workspace, scope),
+        let item = navItemForTab(tab, workspace);
+        const summary = summaries.get(tab.tabId);
+        if (countsPending && item.count != null) {
+          item = { ...item, count: undefined, countLoading: true };
+        } else if (summary) {
+          item = applyDeferredNavCount({ ...item, count: summary.count }, {
+            loaded: summary.state === "loaded",
+            unavailable: summary.state === "attention",
             active: tab.tabId === activeWorkspaceTabId,
-            loading: azureServiceInventoryLoading,
+            loading: inventoryLoading,
           });
         }
-      } else if (session.lockedProviderId === "aws") {
-        const scope = awsInventoryScopeForTab(tab.tabId);
-        if (scope) {
-          item = applyDeferredNavCount(item, {
-            loaded: awsInventoryLoaded(workspace, scope),
-            active: tab.tabId === activeWorkspaceTabId,
-            loading: awsServiceInventoryLoading,
-          });
-        }
-      } else if (session.lockedProviderId === "gcp") {
-        const scope = gcpInventoryScopeForTab(tab.tabId);
-        if (scope) {
-          item = applyDeferredNavCount(item, {
-            loaded: gcpInventoryLoaded(workspace, scope),
-            active: tab.tabId === activeWorkspaceTabId,
-            loading: gcpServiceInventoryLoading,
-          });
-        }
-      }
-      return { item, category: tabCategory(tab), domain: tab.domain };
-    });
+        return { item, category: tabCategory(tab), domain: tab.domain };
+      });
     const workspaceItems = entries.filter((entry) => entry.category === "workspace").map((entry) => entry.item);
     const toolItems = entries.filter((entry) => entry.category === "tool").map((entry) => entry.item);
     const serviceEntries = entries.filter(

@@ -16,7 +16,7 @@ This file is generated. Regenerate after dependency changes with:
 pnpm --dir apps/desktop run generate:notices
 ```
 
-Generated: 2026-12-08
+Generated: 2026-12-12
 
 ## Desktop frontend (87 npm packages)
 
@@ -766,13 +766,13 @@ Creative Commons may be contacted at creativecommons.org.
   Copyright (c) 2017 The Go Authors. All rights reserved.
 - **github.com/remyoudompheng/bigfft** v0.0.0-20230129092748-24d4a6f8daec  
   Copyright (c) 2012 The Go Authors. All rights reserved.
-- **golang.org/x/mod** v0.42.0  
+- **golang.org/x/mod** v0.43.0  
   Copyright 2009 The Go Authors.
-- **golang.org/x/net** v0.63.0  
+- **golang.org/x/net** v0.65.0  
   Copyright 2009 The Go Authors.
-- **golang.org/x/sys** v0.50.0  
+- **golang.org/x/sys** v0.51.0  
   Copyright 2009 The Go Authors.
-- **golang.org/x/text** v0.44.0  
+- **golang.org/x/text** v0.45.0  
   Copyright 2009 The Go Authors.
 - **modernc.org/mathutil** v1.7.1  
   Copyright (c) 2014 The mathutil Authors. All rights reserved.

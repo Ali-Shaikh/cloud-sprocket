@@ -95,6 +95,7 @@ func (s *Service) buildWorkspaceSnapshotOpts(
 		GcpStorageObjects:      []models.GcpStorageObject{},
 		GcpStoragePrefixFilter: session.GcpStoragePrefixFilter,
 		GcpComputeInstances:    []models.GcpComputeInstance{},
+		GcpServiceAccounts:     []models.GcpServiceAccount{},
 	}
 
 	if provider, ok := findProvider(snapshot.Providers, session.CurrentProviderID); ok {

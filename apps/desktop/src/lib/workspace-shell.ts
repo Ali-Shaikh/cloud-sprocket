@@ -3,6 +3,15 @@
 
 import {
   Boxes,
+  HardDrive,
+  Cpu,
+  Braces,
+  Network,
+  Database,
+  ScrollText,
+  KeyRound,
+  Radio,
+  ContactRound,
   Bug,
   Code2,
   LayoutGrid,
@@ -249,37 +258,39 @@ export function navItemForTab(tab: WorkspaceTab, workspace: WorkspaceSnapshot): 
     case "gcp-storage":
       return {
         ...base,
-        iconUrl: gcpIconUrl,
+        icon: HardDrive,
         count: (workspace.gcpStorageBuckets ?? []).length,
       };
     case "gcp-compute":
       return {
         ...base,
-        iconUrl: gcpIconUrl,
+        icon: Cpu,
         count: (workspace.gcpComputeInstances ?? []).length,
       };
     case "gcp-functions":
       return {
         ...base,
-        iconUrl: gcpIconUrl,
+        icon: Braces,
         count: (workspace.gcpFunctions ?? []).length,
       };
     case "gcp-gke":
       return {
         ...base,
-        iconUrl: gcpIconUrl,
+        icon: Network,
         count: (workspace.gcpGkeClusters ?? []).length,
       };
+    case "gcp-iam":
+      return { ...base, icon: ContactRound, count: workspace.gcpServiceAccounts?.length ?? 0 };
     case "gcp-sql":
-      return {...base,iconUrl:gcpIconUrl,count:(workspace.gcpSqlInstances??[]).length};
+      return {...base,icon: Database,count:(workspace.gcpSqlInstances??[]).length};
     case "gcp-logging":
-      return {...base,iconUrl:gcpIconUrl,count:(workspace.gcpLogs??[]).length};
+      return {...base,icon: ScrollText,count:(workspace.gcpLogs??[]).length};
     case "gcp-secret-manager":
-      return { ...base, iconUrl: gcpIconUrl, count: (workspace.gcpSecrets ?? []).length };
+      return { ...base, icon: KeyRound, count: (workspace.gcpSecrets ?? []).length };
     case "gcp-pubsub":
       return {
         ...base,
-        iconUrl: gcpIconUrl,
+        icon: Radio,
         count: (workspace.gcpPubsubTopics ?? []).length + (workspace.gcpPubsubSubscriptions ?? []).length,
       };
     case "debug":

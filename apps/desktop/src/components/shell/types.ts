@@ -78,6 +78,8 @@ export interface NavItem {
    * load). Show a refresh affordance instead of a misleading "0".
    */
   countRefreshable?: boolean;
+  /** Failed or unavailable inventory must never be represented as an empty list. */
+  countUnavailable?: boolean;
   /** Disabled nav entry with an explicit Soon badge (GCP placeholders). */
   comingSoon?: boolean;
 }

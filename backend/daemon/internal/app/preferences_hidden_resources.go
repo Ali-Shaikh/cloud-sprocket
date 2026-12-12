@@ -159,6 +159,12 @@ func (s *Service) probeGcpCatalogueEntry(
 	case "gcp-gke":
 		s.enrichGcpGkeInventory(workspace, session, nil)
 		return countCatalogueResources(workspace, entry.ProviderID, entry.ServiceID)
+	case "gcp-iam":
+		if s.gcpIam == nil || workspace.Profile == nil {
+			return 0, false
+		}
+		items, err := s.gcpIam.ListServiceAccounts(ctx, *workspace.Profile)
+		return len(items), err == nil
 	case "gcp-sql":
 		if s.gcpSql == nil || workspace.Profile == nil {
 			return 0, false
@@ -387,6 +393,12 @@ func countCatalogueResources(
 			return len(workspace.GcpFunctions), true
 		case "gcp-gke":
 			return len(workspace.GcpGkeClusters), true
+		case "gcp-iam":
+			state := workspace.GcpInventory["iam"]
+			if !state.Loaded || state.EmptyReason == models.InventoryEmptyError {
+				return 0, false
+			}
+			return len(workspace.GcpServiceAccounts), true
 		case "gcp-sql":
 			if workspace.GcpInventory["sql"].EmptyReason == models.InventoryEmptyError {
 				return 0, false

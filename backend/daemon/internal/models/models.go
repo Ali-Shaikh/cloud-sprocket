@@ -82,7 +82,6 @@ type InventoryScopeState struct {
 type AzureInventoryStates map[string]InventoryScopeState
 
 // GcpInventoryStates is per-scope loaded state for deferred GCP inventory.
-// Scopes are gcs, gce, gcf, and gke.
 type GcpInventoryStates map[string]InventoryScopeState
 
 // ActionCapability describes whether a single mutating UI action is available
@@ -1668,6 +1667,8 @@ type WorkspaceSnapshot struct {
 	GcpGkeNodePools                     []GcpGkeNodePool        `json:"gcpGkeNodePools"`
 	GcpSqlInstances                     []GcpSqlInstance        `json:"gcpSqlInstances"`
 	GcpSqlStatusMessage                 string                  `json:"gcpSqlStatusMessage,omitempty"`
+	GcpServiceAccounts                  []GcpServiceAccount     `json:"gcpServiceAccounts"`
+	GcpIamStatusMessage                 string                  `json:"gcpIamStatusMessage,omitempty"`
 	GcpLogs                             []GcpLog                `json:"gcpLogs"`
 	GcpLoggingStatusMessage             string                  `json:"gcpLoggingStatusMessage,omitempty"`
 	GcpSecrets                          []GcpSecret             `json:"gcpSecrets"`

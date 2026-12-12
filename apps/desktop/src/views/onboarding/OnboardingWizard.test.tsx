@@ -151,7 +151,10 @@ describe("OnboardingWizard", () => {
     const user = userEvent.setup();
     const props = renderWizard();
 
+    expect(screen.getByRole("status")).toHaveTextContent("1 profile detected");
+    expect(screen.getByText("Welcome").closest("li")).toHaveAttribute("aria-current", "step");
     await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText("Clouds").closest("li")).toHaveAttribute("aria-current", "step");
     await user.click(await screen.findByRole("button", { name: "Azure" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
@@ -185,6 +188,19 @@ describe("OnboardingWizard", () => {
     expect(screen.getByText("No cloud profiles found")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Open Local Runtime" }));
     expect(onOpenRuntime).toHaveBeenCalledOnce();
+  });
+
+  it("lets the user retry a failed preferences load before saving any choices", async () => {
+    const user = userEvent.setup();
+    const onLoadPreferences = vi.fn(async () => preferences).mockRejectedValueOnce(new Error("Offline"));
+    const props = renderWizard({ preferencesSnapshot: null, onLoadPreferences });
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByText("Offline")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("button", { name: "AWS" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
+    expect(props.onPreferencesUpdate).not.toHaveBeenCalled();
   });
 });
 

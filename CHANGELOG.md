@@ -9,6 +9,20 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+### Security
+
+- Updated Go to 1.26.12 and `golang.org/x/net` to 0.65.0 for GO-2026-7049, GO-2026-7051 and GO-2026-7052. CI and release builds use the patched toolchain.
+
+### Added
+
+- Browse GCP IAM service accounts in read-only mode. Filter by status, copy email addresses and check stable IDs without requesting keys or changing permissions.
+- Find a service or tool in the sidebar, including inside collapsed groups. Press Enter to open a match or Escape to clear the filter.
+
+### Changed
+
+- Setup shows detected profiles and environment checks in a more compact layout. Connect puts sign-in options and local runtime within reach and adds filtering for longer profile lists.
+- Overview shows the current target, write state and enabled services. Filter inventory by load status and jump to a service or resource. Reported list failures no longer appear as zero resources.
+
 ## [0.9.30] - 2026-12-08
 
 ### Security

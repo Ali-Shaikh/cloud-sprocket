@@ -320,7 +320,7 @@ const mockGcpWorkspaceTabs: WorkspaceTab[] = [
     label: "GCP",
     summary: "Project context and readiness.",
     detail:
-      "Shows the open gcloud project. Open Cloud Storage, Compute Engine, Cloud Functions, or GKE to load that inventory.",
+      "Shows the open gcloud project. Select a service to load its inventory.",
     category: "workspace",
   },
   {
@@ -358,6 +358,11 @@ const mockGcpWorkspaceTabs: WorkspaceTab[] = [
       "Lists GKE clusters and node pools for the open gcloud project. Getting credentials updates kubeconfig and needs write mode.",
     category: "service",
     domain: "compute",
+  },
+  {
+    tabId: "gcp-iam", label: "IAM", summary: "Service accounts and their enabled status.",
+    detail: "Browse service account metadata for this project. This view does not evaluate access or retrieve keys.",
+    category: "service", domain: "security",
   },
   {
     tabId: "gcp-sql", label: "Cloud SQL", summary: "Instance and database metadata via gcloud.",
@@ -1334,7 +1339,7 @@ const mockProfiles: ProfileSummary[] = [
     providerId: "azure",
     profileId: "sub-001",
     displayName: "Marketing Subscription",
-    summary: "Azure subscription visibility only in this milestone.",
+    summary: "Azure CLI subscription.",
     sourcePaths: ["C:/Users/Ali/.azure/azureProfile.json"],
     attributes: [
       { label: "Tenant ID", value: "tenant-marketing" },
@@ -1350,7 +1355,7 @@ const mockProfiles: ProfileSummary[] = [
     providerId: "gcp",
     profileId: "default",
     displayName: "platform-project",
-    summary: "GCP configuration visibility only in this milestone.",
+    summary: "Default gcloud configuration.",
     sourcePaths: ["C:/Users/Ali/AppData/Roaming/gcloud/configurations/config_default"],
     attributes: [
       { label: "Project", value: "platform-project" },
@@ -1746,6 +1751,12 @@ const mockServiceCatalogue: ServiceCatalogEntry[] = [
     enabled: true,
   },
   {
+    providerId: "gcp", serviceId: "gcp-iam", label: "IAM",
+    summary: "Service accounts and their enabled status.",
+    detail: "Browse service account metadata for this project. This view does not evaluate access or retrieve keys.",
+    category: "service", domain: "security", inventoryScope: "iam", enabled: true,
+  },
+  {
     providerId: "gcp", serviceId: "gcp-sql", label: "Cloud SQL",
     summary: "Instance and database metadata via gcloud.",
     detail: "Browse Cloud SQL instances and database metadata without connecting to a database or retrieving credentials.",
@@ -1845,6 +1856,8 @@ function countMockCatalogueResources(
         return (workspace.gcpFunctions ?? []).length;
       case "gcp-gke":
         return (workspace.gcpGkeClusters ?? []).length;
+      case "gcp-iam":
+        return mockServiceAccounts(workspace).length;
       case "gcp-sql":
         return (workspace.gcpSqlInstances??[]).length;
       case "gcp-logging":
@@ -5697,6 +5710,19 @@ function registerMockHandlers(): Map<string, MockRpcHandler> {
   return handlers;
 }
 
+function mockServiceAccounts(workspace: WorkspaceSnapshot) {
+  const projectId = workspace.profile?.attributes.find((field) => field.label.toLowerCase() === "project")?.value;
+  if (!projectId) return [];
+  return [
+    { id: "build-runner", displayName: "Build runner", description: "Builds release artefacts.", disabled: false, uniqueId: "110045678901234567890" },
+    { id: "log-export", displayName: "Log export", description: "Exports logs for the operations team.", disabled: false, uniqueId: "110045678901234567891" },
+    { id: "legacy-sync", displayName: "Legacy sync", description: "Retired data synchronisation job.", disabled: true, uniqueId: "110045678901234567892" },
+  ].map(({ id, ...fields }) => {
+    const email = `${id}@${projectId}.iam.gserviceaccount.com`;
+    return { ...fields, projectId, email, name: `projects/${projectId}/serviceAccounts/${email}` };
+  });
+}
+
 function buildMockGcpInventory(scope: string): WorkspaceSnapshot {
   const workspace = buildMockWorkspace();
   if (scope === "pubsub" && (!mockState.session.isLocked || mockState.session.currentProviderId !== "gcp" || !isServiceEnabled(mockPreferencesState(), "gcp", "gcp-pubsub"))) throw new Error("Open a GCP workspace with Pub/Sub enabled before loading inventory.");
@@ -5777,6 +5803,13 @@ function buildMockGcpInventory(scope: string): WorkspaceSnapshot {
       return { ...workspace, ...cleared, gcpSecrets: workspace.gcpSecrets, gcpSecretsStatusMessage: workspace.gcpSecretsStatusMessage };
     case "logs":
       return {...workspace,...cleared,gcpLogs:workspace.gcpLogs,gcpLoggingStatusMessage:workspace.gcpLoggingStatusMessage};
+    case "iam": {
+      if (!mockState.session.isLocked || mockState.session.currentProviderId !== "gcp" ||
+          !isServiceEnabled(mockPreferencesState(), "gcp", "gcp-iam")) {
+        throw new Error("Open a GCP workspace with IAM enabled before loading inventory.");
+      }
+      return { ...workspace, ...cleared, gcpServiceAccounts: mockServiceAccounts(workspace) };
+    }
     case "sql":
       return {...workspace,...cleared,gcpSqlInstances:workspace.gcpSqlInstances,gcpSqlStatusMessage:workspace.gcpSqlStatusMessage};
     case "pubsub":

@@ -316,7 +316,7 @@ func gcpServiceCatalog() []serviceCatalogEntry {
 		{
 			ProviderID: "gcp", ServiceID: "gcp-overview", Label: "GCP",
 			Summary:  "Project context and readiness.",
-			Detail:   "Shows the open gcloud project. Open Cloud Storage, Compute Engine, Cloud Functions, GKE, or Pub/Sub to load that inventory.",
+			Detail:   "Shows the open gcloud project. Select a service to load its inventory.",
 			Category: workspaceTabCategoryWorkspace,
 		},
 		{
@@ -360,6 +360,13 @@ func gcpServiceCatalog() []serviceCatalogEntry {
 			Detail:   "Discover project log names and explicitly read bounded recent entries by time window and severity.",
 			Category: workspaceTabCategoryService, Domain: serviceDomainObservability,
 			InventoryScope: "logs",
+		},
+		{
+			ProviderID: "gcp", ServiceID: "gcp-iam", Label: "IAM",
+			Summary:  "Service accounts and their enabled status.",
+			Detail:   "Browse service account metadata for this project. This view does not evaluate access or retrieve keys.",
+			Category: workspaceTabCategoryService, Domain: serviceDomainSecurity,
+			InventoryScope: "iam",
 		},
 		{
 			ProviderID: "gcp", ServiceID: "gcp-secret-manager", Label: "Secret Manager",
