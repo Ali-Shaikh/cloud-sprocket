@@ -9,6 +9,10 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+### Security
+
+- Updated Go to 1.26.12 and `golang.org/x/net` to 0.65.0 for GO-2026-7049, GO-2026-7051 and GO-2026-7052. CI and release builds use the patched toolchain.
+
 ### Added
 
 - Browse GCP IAM service accounts in read-only mode. Filter by status, copy email addresses and check stable IDs without requesting keys or changing permissions.
