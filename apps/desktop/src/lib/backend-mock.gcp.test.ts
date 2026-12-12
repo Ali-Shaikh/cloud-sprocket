@@ -21,6 +21,25 @@ async function lockGcpWorkspace(): Promise<SessionSnapshot> {
 }
 
 describe("backend mock GCP multi-cloud smoke", () => {
+  it("defers IAM until requested and only probes a count when disabled", async () => {
+    await lockGcpWorkspace();
+    const initial = await backendRequest<WorkspaceSnapshot>("workspace.get");
+    expect(initial.gcpServiceAccounts ?? []).toHaveLength(0);
+    const inventory = await backendRequest<WorkspaceSnapshot>("gcp.inventory.get", { scope: "iam" });
+    expect(inventory.gcpInventory).toEqual({ iam: { loaded: true } });
+    expect(inventory.gcpServiceAccounts).toHaveLength(3);
+    expect(inventory.gcpServiceAccounts?.[0].projectId).toBe("platform-project");
+    expect(inventory.gcpStorageBuckets).toEqual([]);
+    await backendRequest("preferences.update", { disabledProviders: [], disabledServices: { gcp: ["gcp-iam"] } });
+    try {
+      const hidden = await backendRequest<{ hits: unknown[] }>("preferences.hiddenResources.get");
+      expect(hidden.hits).toContainEqual(expect.objectContaining({ serviceId: "gcp-iam", resourceCount: 3 }));
+      await expect(backendRequest("gcp.inventory.get", { scope: "iam" })).rejects.toThrow(/IAM enabled/);
+    } finally {
+      await backendRequest("preferences.update", { disabledProviders: [], disabledServices: {} });
+    }
+  });
+
   it("lists Cloud SQL metadata in read mode and probes disabled instances without database reads",async()=>{
     await lockGcpWorkspace();
     const inventory=await backendRequest<WorkspaceSnapshot>("gcp.inventory.get",{scope:"sql"});
@@ -112,6 +131,7 @@ describe("backend mock GCP multi-cloud smoke", () => {
       "gcp-secret-manager",
       "gcp-logging",
       "gcp-sql",
+      "gcp-iam",
     ];
     for (const tabId of liveServiceIds) {
       const tab = session.workspaceTabs.find((entry: WorkspaceTab) => entry.tabId === tabId);

@@ -276,6 +276,18 @@ vi.mock("./lib/backend", () => ({
         return secretVersionsResponse ?? { secretName: String(params?.secretName), versions: [{ name: `${params?.secretName}/versions/1`, version: "1", state: "ENABLED" }] };
       case "gcp.inventory.get": {
         const scope = String(params?.scope ?? "");
+        if (scope === "iam") {
+          return {
+            ...workspaceFixture,
+            gcpServiceAccounts: [{
+              name: "projects/platform-prod/serviceAccounts/12345",
+              email: "build@platform-prod.iam.gserviceaccount.com",
+              projectId: "platform-prod", uniqueId: "12345", disabled: false,
+            }],
+            gcpInventory: { iam: { loaded: true } },
+            gcpStorageBuckets: [],
+          };
+        }
         if(scope==="sql"){
           return {...workspaceFixture,gcpSqlInstances:[{name:"platform-db",projectId:"platform-prod",databaseVersion:"POSTGRES_17",state:"RUNNABLE",region:"europe-west1",tier:"db-custom-2-7680",availabilityType:"REGIONAL"}],gcpInventory:{sql:{loaded:true}},gcpStorageBuckets:[],gcpLogs:[],gcpSecrets:[]};
         }
@@ -2941,6 +2953,51 @@ describe("App", () => {
     expect(screen.queryByText("old-log-content")).not.toBeInTheDocument();
     await act(async()=>{fireEvent.click(gcpNav.getByRole("button",{name:/Cloud Storage/}));});
     expect(await screen.findByText("platform-artifacts")).toBeInTheDocument();
+  }, 15000);
+
+  it("loads IAM through the navigation filter and reloads on discovery refresh", async () => {
+    sessionFixture = {
+      ...sessionFixture,
+      currentProviderId: "gcp", selectedProfileId: "default", selectedAuthMethod: "cli",
+      isLocked: true, lockedProviderId: "gcp", lockedProfileId: "default", lockedAuthMethod: "cli",
+      workspaceTabs: [
+        { tabId: "overview", label: "Overview", summary: "Overview", detail: "Overview" },
+        { tabId: "gcp-iam", label: "IAM", summary: "Accounts", detail: "Metadata", domain: "security" },
+      ],
+    };
+    workspaceFixture = {
+      ...workspaceFixture,
+      provider: { providerId: "gcp", label: "GCP", state: "configured", summary: "gcloud",
+        profileCount: 1, commandPath: "gcloud", locations: [] },
+      profile: { providerId: "gcp", profileId: "default", displayName: "default", summary: "gcloud",
+        sourcePaths: [], attributes: [{ label: "Project", value: "platform-prod" }],
+        authMethods: [{ method: "cli", label: "CLI", summary: "gcloud", available: true }] },
+      authMethod: "cli", gcpServiceAccounts: [], gcpInventory: undefined,
+    };
+    render(<AppProviders><App /></AppProviders>);
+    await screen.findByRole("heading", { name: /GCP/ });
+    const requests = () => vi.mocked(backendRequest).mock.calls.filter(
+      ([method, params]) => method === "gcp.inventory.get" && params?.scope === "iam",
+    );
+    const input = screen.getByLabelText("Filter navigation");
+    fireEvent.change(input, { target: { value: "iam" } });
+    expect(requests()).toHaveLength(0);
+    fireEvent.keyDown(input, { key: "Enter" });
+    const email = "build@platform-prod.iam.gserviceaccount.com";
+    await screen.findByText(email);
+    expect(requests()).toHaveLength(1);
+    fireEvent.click(screen.getByText(email));
+    expect(screen.getByText("12345")).toBeVisible();
+    fireEvent.click(screen.getByLabelText("Refresh", { selector: "button" }));
+    await act(async () => {
+      backendEventHandlers["job.updated"]?.({
+        jobId: "job-1", kind: "discovery.refresh", label: "Discovery refresh",
+        status: "completed", message: "Done", result: workspaceFixture,
+      });
+    });
+    await waitFor(() => expect(requests()).toHaveLength(2));
+    await screen.findByText(email);
+    expect(screen.getByText("12345")).not.toBeVisible();
   }, 15000);
 
   it("loads SQL metadata on demand, retains Storage and discards pending databases on top-bar refresh",async()=>{
