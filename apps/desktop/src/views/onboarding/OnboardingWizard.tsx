@@ -4,6 +4,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   AlertCircle,
+  ArrowLeft,
+  ArrowRight,
   Check,
   CheckCircle2,
   Cloud,
@@ -12,6 +14,7 @@ import {
   RefreshCw,
   Rocket,
   Server,
+  ShieldCheck,
   Wrench,
 } from "lucide-react";
 
@@ -30,6 +33,7 @@ import type {
   TofuStatus,
 } from "@/types/backend";
 import { FIRST_LAB_RECIPE_ID, readOnboardingStep, writeOnboardingStep } from "./onboarding-state";
+import { WorkspaceIllustration } from "./WorkspaceIllustration";
 
 const STEPS = ["Welcome", "Clouds", "Environment", "Profiles", "First lab"] as const;
 
@@ -105,8 +109,8 @@ export default function OnboardingWizard({
 }: OnboardingWizardProps) {
   const [step, setStep] = useState(() => readOnboardingStep(STEPS.length - 1));
   const [loadedPreferences, setLoadedPreferences] = useState<PreferencesSnapshot | null>(preferencesSnapshot);
-  const [enabledProviders, setEnabledProviders] = useState<Set<string>>(new Set());
-  const [preferencesLoading, setPreferencesLoading] = useState(!preferencesSnapshot);
+  const [providerChoices, setProviderChoices] = useState<Map<string, boolean>>(new Map());
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [preferencesError, setPreferencesError] = useState<string | null>(null);
   const [preferenceLoadAttempt, setPreferenceLoadAttempt] = useState(0);
   const [tofu, setTofu] = useState<TofuStatus | null>(null);
@@ -117,6 +121,8 @@ export default function OnboardingWizard({
   const [environmentError, setEnvironmentError] = useState<string | null>(null);
 
   const snapshot = preferencesSnapshot ?? loadedPreferences;
+  const preferencesLoading = !snapshot && loadError === null;
+  const profileCount = providers.reduce((count, provider) => count + provider.profileCount, 0);
   const providerOptions = useMemo(() => {
     const ids = new Set(providers.map((provider) => provider.providerId));
     snapshot?.catalogue.forEach((entry) => ids.add(entry.providerId));
@@ -127,6 +133,13 @@ export default function OnboardingWizard({
         (providerId === "aws" ? "AWS" : providerId === "azure" ? "Azure" : providerId),
     }));
   }, [providers, snapshot]);
+  // Discovery can refresh while this step is open. Keep explicit choices and
+  // take defaults for newly discovered providers from the latest preferences.
+  const enabledProviders = new Set(
+    providerOptions
+      .map(({ providerId }) => providerId)
+      .filter((id) => providerChoices.get(id) ?? !snapshot?.preferences.disabledProviders.includes(id)),
+  );
 
   useEffect(() => {
     writeOnboardingStep(step);
@@ -134,40 +147,20 @@ export default function OnboardingWizard({
 
   useEffect(() => {
     let cancelled = false;
-    if (preferencesSnapshot) {
-      setLoadedPreferences(preferencesSnapshot);
-      setPreferencesLoading(false);
-      return;
-    }
-    setPreferencesLoading(true);
-    setPreferencesError(null);
+    if (preferencesSnapshot) return;
     void onLoadPreferences()
       .then((result) => {
         if (!cancelled) setLoadedPreferences(result);
       })
       .catch((error) => {
         if (!cancelled) {
-          setPreferencesError(error instanceof Error ? error.message : "Preferences could not be loaded.");
+          setLoadError(error instanceof Error ? error.message : "Preferences could not be loaded.");
         }
-      })
-      .finally(() => {
-        if (!cancelled) setPreferencesLoading(false);
       });
     return () => {
       cancelled = true;
     };
   }, [onLoadPreferences, preferenceLoadAttempt, preferencesSnapshot]);
-
-  useEffect(() => {
-    if (!snapshot) return;
-    const allProviderIds = new Set([
-      ...providers.map((provider) => provider.providerId),
-      ...snapshot.catalogue.map((entry) => entry.providerId),
-    ]);
-    setEnabledProviders(
-      new Set([...allProviderIds].filter((id) => !snapshot.preferences.disabledProviders.includes(id))),
-    );
-  }, [providers, snapshot]);
 
   useEffect(() => {
     let cancelled = false;
@@ -199,8 +192,8 @@ export default function OnboardingWizard({
       ...snapshot.preferences,
       disabledProviders: allProviderIds.filter((id) => !enabledProviders.has(id)),
     };
-    setLoadedPreferences({ ...snapshot, preferences: next });
     await onPreferencesUpdate(next);
+    setLoadedPreferences({ ...snapshot, preferences: next });
   }
 
   async function nextStep(): Promise<void> {
@@ -248,46 +241,76 @@ export default function OnboardingWizard({
   }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-9rem)] max-w-5xl items-center px-4 py-8">
-      <Card className="w-full overflow-hidden shadow-lg">
-        <div className="border-b bg-muted/30 px-6 py-5">
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">First run</p>
-              <h1 className="text-xl font-bold">Set up CloudSprocket</h1>
-            </div>
-            <Button variant="ghost" size="sm" onClick={onComplete}>
-              Skip for now
-            </Button>
-          </div>
-          <ol className="grid grid-cols-5 gap-2" aria-label="Onboarding progress">
+    <div className="@container mx-auto flex min-h-[calc(100vh-9rem)] max-w-4xl flex-col justify-center gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[1.375rem] font-[750] tracking-tight">Set up CloudSprocket</h1>
+        <Button variant="ghost" size="sm" onClick={onComplete}>
+          Skip for now <ArrowRight />
+        </Button>
+      </div>
+      <Card className="gap-0 overflow-hidden rounded-xl py-0">
+        <div className="border-b bg-muted/30 px-5 py-4 @2xl:px-7">
+          <ol className="flex items-center justify-between gap-2" aria-label="Onboarding progress">
             {STEPS.map((label, index) => (
-              <li key={label} className="min-w-0">
-                <div className={cn("mb-1 h-1.5 rounded-full", index <= step ? "bg-primary" : "bg-border")} />
+              <li
+                key={label}
+                aria-current={index === step ? "step" : undefined}
+                className="flex items-center gap-2 not-last:flex-1"
+              >
                 <span
+                  aria-hidden
                   className={cn(
-                    "hidden text-[11px] sm:block",
-                    index === step ? "font-semibold text-foreground" : "text-muted-foreground",
+                    "grid size-6 place-items-center rounded-full border text-xs font-semibold",
+                    index === step
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : index < step
+                        ? "border-primary/20 bg-primary/10 text-primary"
+                        : "border-border-strong text-muted-foreground",
                   )}
                 >
+                  {index < step ? <Check className="size-3.5" /> : index + 1}
+                </span>
+                <span
+                  className={cn(
+                    "text-xs",
+                    index === step ? "font-semibold" : "sr-only text-muted-foreground @2xl:not-sr-only",
+                  )}
+                >
+                  {index < step ? <span className="sr-only">Completed </span> : null}
                   {label}
                 </span>
+                {index < STEPS.length - 1 ? (
+                  <span className={cn("h-px flex-1", index < step ? "bg-primary/40" : "bg-border-strong")} />
+                ) : null}
               </li>
             ))}
           </ol>
         </div>
 
-        <div className="min-h-[390px] p-6 sm:p-8">
+        <div className="grid min-h-72 items-center p-5 @2xl:min-h-90 @2xl:p-7">
           {step === 0 ? (
-            <div className="mx-auto flex max-w-xl flex-col items-center py-8 text-center">
-              <div className="mb-5 grid size-16 place-items-center rounded-2xl bg-primary/10">
-                <Cloud className="size-8 text-primary" />
+            <div className="grid items-center gap-6 @2xl:grid-cols-[1.1fr_1fr]">
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight">Your local cloud workspace</h2>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                  Choose your clouds, check your local tools and review the profiles on this machine.
+                  You can also try a lab without a cloud account.
+                </p>
+                <p className="mt-4 flex items-center gap-2 text-sm font-medium">
+                  <ShieldCheck className="size-4 shrink-0 text-primary" />
+                  Nothing is deployed during setup.
+                </p>
+                <p className="mt-5 text-xs text-muted-foreground" role="status">
+                  {discoveryLoading
+                    ? "Discovering profiles…"
+                    : profileCount === 0
+                      ? "No profiles detected. You can still use the local runtime."
+                      : `${profileCount} profile${profileCount === 1 ? "" : "s"} detected on this machine.`}
+                </p>
               </div>
-              <h2 className="text-2xl font-bold">Your local cloud workspace</h2>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                Choose the clouds you use, check the local deployment tools, and review the profiles already discovered
-                on this machine. Nothing is deployed during setup.
-              </p>
+              <div className="hidden w-full max-w-96 justify-self-center text-primary @2xl:block">
+                <WorkspaceIllustration />
+              </div>
             </div>
           ) : null}
 
@@ -295,7 +318,7 @@ export default function OnboardingWizard({
             <div>
               <h2 className="text-lg font-bold">Choose your clouds</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                This updates the same provider preferences available later in Settings.
+                Select at least one cloud. You can change this later in Settings.
               </p>
               {preferencesLoading ? (
                 <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
@@ -305,19 +328,22 @@ export default function OnboardingWizard({
                 <div className="mt-6 rounded-xl border border-destructive/30 bg-destructive/5 p-5">
                   <p className="text-sm font-semibold">Preferences could not be loaded</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {preferencesError ?? "Check that the CloudSprocket daemon is running, then retry."}
+                    {loadError ?? "Check that the CloudSprocket daemon is running, then retry."}
                   </p>
                   <Button
                     className="mt-4"
                     variant="outline"
                     size="sm"
-                    onClick={() => setPreferenceLoadAttempt((current) => current + 1)}
+                    onClick={() => {
+                      setLoadError(null);
+                      setPreferenceLoadAttempt((current) => current + 1);
+                    }}
                   >
                     <RefreshCw className="size-4" /> Retry
                   </Button>
                 </div>
               ) : (
-                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3">
                   {providerOptions.map((provider) => {
                     const enabled = enabledProviders.has(provider.providerId);
                     const profileCount =
@@ -328,16 +354,12 @@ export default function OnboardingWizard({
                         type="button"
                         aria-label={provider.label}
                         aria-pressed={enabled}
+                        disabled={preferencesSaving}
                         onClick={() =>
-                          setEnabledProviders((current) => {
-                            const next = new Set(current);
-                            if (next.has(provider.providerId)) next.delete(provider.providerId);
-                            else next.add(provider.providerId);
-                            return next;
-                          })
+                          setProviderChoices((current) => new Map(current).set(provider.providerId, !enabled))
                         }
                         className={cn(
-                          "flex items-center gap-4 rounded-xl border p-4 text-left transition-colors",
+                          "flex items-center gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                           enabled ? "border-primary bg-primary/5" : "hover:bg-muted/50",
                         )}
                       >
@@ -377,7 +399,7 @@ export default function OnboardingWizard({
               <p className="mt-1 text-sm text-muted-foreground">
                 Cloud connections work without these tools. Local labs and deployments use them.
               </p>
-              <div className="mt-5 grid gap-3">
+              <div className="mt-5 grid divide-y rounded-lg border">
                 <EnvironmentRow
                   icon={<Server className="size-5" />}
                   title="Docker"
@@ -489,7 +511,7 @@ export default function OnboardingWizard({
                   </Button>
                 </div>
               ) : (
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3">
                   {providerOptions.map((provider) => {
                     const matches = profiles.filter((profile) => profile.providerId === provider.providerId);
                     const reportedCount =
@@ -513,7 +535,7 @@ export default function OnboardingWizard({
                             </li>
                           ) : (
                             matches.map((profile) => (
-                              <li key={profile.profileId} className="truncate text-sm">
+                              <li key={profile.profileId} className="text-sm [overflow-wrap:anywhere]">
                                 {profile.displayName}
                               </li>
                             ))
@@ -528,37 +550,39 @@ export default function OnboardingWizard({
           ) : null}
 
           {step === 4 ? (
-            <div className="mx-auto max-w-xl py-5 text-center">
-              <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-emerald-500/10">
-                <Rocket className="size-7 text-emerald-600" />
-              </div>
-              <h2 className="mt-5 text-2xl font-bold">Run your first lab</h2>
+            <div>
+              <h2 className="text-lg font-bold">Run your first lab</h2>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Start with a guided beginner lab. It runs on your local AWS runtime and walks you from deployment to
-                exploring the resources in your workspace.
+                Deploy a starter project on your local AWS runtime, then explore its resources in your workspace.
               </p>
-              <div className="mt-6 rounded-xl border bg-muted/30 p-4 text-left">
+              <div className="mt-4 rounded-lg border bg-muted/30 p-4">
                 <p className="font-semibold">{firstLab?.name ?? "Beginner lab"}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{firstLabMeta(firstLab)}</p>
                 {firstLab?.summary ? (
                   <p className="mt-2 text-xs text-muted-foreground">{firstLab.summary}</p>
                 ) : null}
               </div>
-              <Button className="mt-6" size="lg" onClick={onRunFirstLab}>
+              <Button className="mt-4" onClick={onRunFirstLab}>
                 <Rocket className="size-4" /> Configure first lab
               </Button>
             </div>
           ) : null}
         </div>
 
-        <div className="flex items-center justify-between border-t bg-muted/20 px-6 py-4">
-          <Button
-            variant="outline"
-            disabled={step === 0 || preferencesSaving}
-            onClick={() => setStep((current) => Math.max(0, current - 1))}
-          >
-            Back
-          </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/20 px-5 py-4 @2xl:px-7">
+          <span aria-live="polite" aria-atomic="true" className="mr-auto text-xs font-medium text-muted-foreground">
+            Step {step + 1} of {STEPS.length}
+            <span className="sr-only">, {STEPS[step]}</span>
+          </span>
+          {step > 0 ? (
+            <Button
+              variant="outline"
+              disabled={preferencesSaving}
+              onClick={() => setStep((current) => Math.max(0, current - 1))}
+            >
+              <ArrowLeft /> Back
+            </Button>
+          ) : null}
           {step < STEPS.length - 1 ? (
             <Button
               disabled={
@@ -567,7 +591,7 @@ export default function OnboardingWizard({
               onClick={() => void nextStep()}
             >
               {preferencesSaving ? <Loader2 className="size-4 animate-spin" /> : null}
-              Continue
+              Continue <ArrowRight />
             </Button>
           ) : (
             <Button variant="outline" onClick={onComplete}>
@@ -594,7 +618,7 @@ function EnvironmentRow({
   action: ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border p-3">
+    <div className="flex flex-wrap items-center gap-3 px-3 py-2.5">
       <div className="grid size-9 place-items-center rounded-lg bg-muted text-muted-foreground">{icon}</div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{title}</p>
