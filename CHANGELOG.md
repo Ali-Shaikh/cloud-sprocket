@@ -9,6 +9,8 @@ Installers for every release are published on the
 
 ## [Unreleased]
 
+## [0.9.31] - 2026-12-13
+
 ### Security
 
 - Updated Go to 1.26.12 and `golang.org/x/net` to 0.65.0 for GO-2026-7049, GO-2026-7051 and GO-2026-7052. CI and release builds use the patched toolchain.
@@ -1617,7 +1619,8 @@ Initial public release.
 - Lockable workspace flow and session landing page
 - Automated Windows and macOS CI builds
 
-[Unreleased]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.30...HEAD
+[Unreleased]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.31...HEAD
+[0.9.31]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.30...v0.9.31
 [0.9.30]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.29...v0.9.30
 [0.9.29]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.28...v0.9.29
 [0.9.28]: https://github.com/Ali-Shaikh/cloud-sprocket/compare/v0.9.27...v0.9.28
